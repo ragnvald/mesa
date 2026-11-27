@@ -76,6 +76,12 @@ set MESA_BUILD_PARALLEL=4
 .\.venv_compile\Scripts\python.exe devtools\build_all.py
 ```
 
+Signering (lagt til 2026-11-26, og kjørt mot Azure Artifact Signing i et helt bygg samme dag: seks filer, 33 sekunder): sett `MESA_SIGN=1` før bygget, så signeres `mesa.exe` og `tools\*.exe` som siste steg, etter `verify_distribution()`. `MESA_SIGN=all` signerer også alle `exe`, `dll` og `pyd` som ikke har signatur fra før (237 av 798 filer i 5.7.1-bygget). Hvem som signerer står i `secrets/signing.ini`, se toppen av `devtools/sign_win.py`. Uten `MESA_SIGN` bygger alt som før. Signeringen må skje før zip-filen i steg 9: en signatur endrer filen, og dermed MD5.
+
+Dagen før bygget: `az login --tenant <tenant-id>` (id-en står i `secrets/signing.ini`; uten `--tenant` ber ikke innloggingen om tofaktor og finner ingen abonnementer), og så `.\.venv_compile\Scripts\python.exe devtools\sign_win.py --check`, som signerer én kastefil. Svarer den ikke, er det bedre å vite det da enn midt i en utgivelse. Et ferdig bygg kan signeres uten å bygges på nytt: `devtools\sign_win.py D:\dist\mesa`. Filer som alt har signatur, røres ikke.
+
+Installasjonsprogram (lagt til 2026-11-26, ikke del av en utgivelse ennå): `.\.venv_compile\Scripts\python.exe devtools\build_installer.py --sign` pakker `D:\dist\mesa` til `D:\dist\MESA-<V>-setup.exe` med Inno Setup, og signerer installasjonsfilen og avinstallasjonsprogrammet. Valgene står i `devtools\mesa.iss`. Det tar om lag åtte minutter og gir 1,36 GB. Mappen må være signert først; skriptet stopper ellers. Installasjonen er ikke prøvd på en maskin ennå.
+
 `devtools\compile_win_11.bat` gjør det samme. Det må være `.venv_compile`: `.venv` har ikke PyInstaller, og en start med feil tolk tømmer likevel `D:\dist\mesa`. Tar om lag ti minutter. Resultatet er `D:\dist\mesa`, og en linje i `D:\dist\build_history.log`.
 
 ### 7. Kontroller bygget

@@ -61,6 +61,15 @@ Full design documents for individual items live in `devtools/docs/`, which
   risk one regrets. Still not started at 5.7.1 (2026-10-18); the signing route
   (Phase 3) is the part that needs a decision and lead time, see the
   certificate note.
+- **2026-11-26:** Phase 3 is done by route 1: Microsoft passed the identity
+  validation, and a full build was signed with Azure Artifact Signing
+  (`MESA_SIGN=1`, `devtools/sign_win.py`). Phase 1 is written and compiled once:
+  `devtools/mesa.iss` and `devtools/build_installer.py` gave a signed
+  `MESA-5.7.1-setup.exe` of 1.36 GB in 8.3 min. Left of Phase 1: the acceptance
+  test below (nobody has run the installer yet) and the hook in `build_all.py`.
+  Phase 2 is not started.
+- **2026-11-27:** targeted for 5.8. `zenodo_release.py` handles the zip only
+  and has to learn the installer if the installer is what gets published.
 - **Why it is possible now:** two prerequisites arrived by other routes.
   `e5ddada` moved writable data to `<Documents>/MESA`, so an install into a
   read-only location works at all; before it, the app wrote next to the exe.
