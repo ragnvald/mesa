@@ -119,6 +119,11 @@ def _resolve_parallel() -> int:
 
 BUILD_PARALLEL = _resolve_parallel()
 
+# Signing: off unless asked for. MESA_SIGN=1 signs mesa.exe and tools/*.exe;
+# MESA_SIGN=all also signs every exe, dll and pyd that carries no signature.
+# Who signs is in secrets/signing.ini, see devtools/sign_win.py.
+SIGN_MODE = os.environ.get("MESA_SIGN", "0").strip().lower()
+
 # Helper dependency strategy:
 # - Default: per-helper detection to keep bundles smaller.
 # - Set MESA_HELPERS_FULL_DEPS=1 to bundle full dependency stacks for all helpers.
@@ -1102,6 +1107,18 @@ def strip_developer_only_files() -> None:
     if removed:
         log(f"[strip] Total developer-only files removed: {removed}")
 
+def sign_distribution() -> None:
+    """Sign the finished distribution. Runs last: a signature covers the file as it ships."""
+    if SIGN_MODE in {"", "0", "false", "no"}:
+        log("[NOTE] Not signing (MESA_SIGN is not set).")
+        return
+    import sign_win
+    try:
+        sign_win.sign_tree(FINAL_DIST, everything=(SIGN_MODE == "all"), log=log)
+    except sign_win.SigningError as exc:
+        fail(f"Signing failed: {exc}")
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -1125,6 +1142,7 @@ def main() -> None:
     log(f"BUILD_HELPERS = {BUILD_HELPERS}")
     log(f"BUILD_MAIN    = {BUILD_MAIN}\n")
     log(f"NO_COMPRESS   = {NO_COMPRESS} (faster startup, larger .exe)\n")
+    log(f"SIGN_MODE     = {SIGN_MODE}\n")
 
     clean_and_prepare()
     ensure_pyinstaller()
@@ -1235,6 +1253,7 @@ def main() -> None:
     ensure_devtools_not_in_dist()
     strip_developer_only_files()
     verify_distribution()
+    sign_distribution()
 
     exe_path = FINAL_DIST / f"{APP_NAME}.exe"
     if BUILD_MAIN:
