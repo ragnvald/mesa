@@ -701,6 +701,14 @@ def run_qgis_process(
     if result is None:
         raise RuntimeError("QGIS results project could not be generated; see the preceding QGIS log message")
 
+    # The web map for communicators is a by-product: its failure is logged, not fatal.
+    progress_fn(70.0)
+    try:
+        from distributable_map import build_distributable_map
+        build_distributable_map(base_dir, log=lambda message: _log_line(base_dir, log_fn, message))
+    except Exception as exc:
+        _log_line(base_dir, log_fn, f"[Web map] Not written: {exc}")
+
     progress_fn(100.0)
     _log_line(base_dir, log_fn, f"QGIS PROJECT PROCESS COMPLETED: {result}")
 
@@ -2586,7 +2594,7 @@ class ProcessRunnerWindow(QMainWindow):
         self._cb_tiles     = _mk_sub(stage_col, "6. Tiles processing (MBTiles)", tiles_default, avail=avail_tiles)
         if not tiles_flat_exists:
             self._cb_tiles.setToolTip("Run Flatten (or full data) first")
-        self._cb_qgis      = _mk_sub(stage_col, "7. QGIS project (mesa_results.qgz)",
+        self._cb_qgis      = _mk_sub(stage_col, "7. QGIS project and web map",
                                      qgis_default, avail=avail_qgis)
         if not tiles_flat_exists:
             self._cb_qgis.setToolTip("Run Flatten (or full data) first")

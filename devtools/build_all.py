@@ -711,6 +711,7 @@ MESA_INPROCESS_HIDDEN_IMPORTS: list[str] = [
     "--hidden-import", "mesa_osm_tiles",   # optional shared helper
     "--hidden-import", "report_progress",  # imported by report_generate
     "--hidden-import", "qgis_results_project",  # lazy import in processing_internal's tiles finally
+    "--hidden-import", "distributable_map",  # lazy import in the QGIS stage
     # matplotlib TkAgg backend (needed by atlas_manage + analysis_present)
     "--hidden-import", "matplotlib.backends.backend_tkagg",
     "--hidden-import", "matplotlib.backends.backend_agg",
