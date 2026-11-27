@@ -64,29 +64,47 @@ def test_landscape_height_is_capped_by_the_grid_cell_width() -> None:
     assert heights["QDGC_L11"] < heights["QDGC_L9"] < heights["H3_R8"]
 
 
-def test_outsized_cells_get_a_glass_variant_of_each_rule() -> None:
+def test_outsized_cells_become_low_opaque_slabs() -> None:
     rules = [("\"sensitivity_code_max\" = 'A'", "Very High", (215, 48, 39), "A")]
     layer = ET.Element("maplayer")
-    qrp._add_3d_renderer(layer, "id", rules, "100", area_threshold=121_500.0)
+    qrp._add_3d_renderer(layer, "id", rules, "100", area_threshold=121_500.0,
+                         outsized_height=4.0)
 
     variants = layer.findall("./renderer-3d/rules/rule")
     assert len(variants) == 2
-    solid, glass = variants
-    assert 'coalesce("area_m2", 0) <= 121500.0' in solid.get("filter")
-    assert solid.find("./symbol/material").get("opacity") == qrp._LANDSCAPE_OPACITY
-    assert '"area_m2" > 121500.0' in glass.get("filter")
-    assert glass.find("./symbol/material").get("opacity") == qrp._OUTSIZED_OPACITY
-    assert glass.get("description").endswith("outsized cell")
-    # Same colour and the same height — only the transparency differs.
-    assert (solid.find("./symbol/material").get("diffuse")
-            == glass.find("./symbol/material").get("diffuse"))
-    assert {rule.find('.//Option[@name="expression"]').get("value")
-            for rule in variants} == {"100"}
+    normal, slab = variants
+    assert 'coalesce("area_m2", 0) <= 121500.0' in normal.get("filter")
+    assert '"area_m2" > 121500.0' in slab.get("filter")
+    assert slab.get("description").endswith("outsized cell (low slab)")
+    # Same colour, both opaque; only the height differs.
+    assert (normal.find("./symbol/material").get("diffuse")
+            == slab.find("./symbol/material").get("diffuse"))
+    for rule in variants:
+        assert rule.find("./symbol/material").get("opacity") == "1"
+    heights = [rule.find('.//Option[@name="expression"]').get("value") for rule in variants]
+    assert heights == ["100", "4.000000"]
 
     # Without a threshold — a regular grid, or no area column — nothing splits.
     plain = ET.Element("maplayer")
     qrp._add_3d_renderer(plain, "id", rules, "100")
     assert len(plain.findall("./renderer-3d/rules/rule")) == 1
+
+
+def test_no_3d_material_is_transparent() -> None:
+    """QGIS puts any material with opacity != 1 in a blended pass without depth
+    writes, which paints column roofs over. See learning.md."""
+    assert float(qrp._LANDSCAPE_OPACITY) == 1.0
+    rules = [(f"\"sensitivity_code_max\" = '{code}'", code, (10, 10, 10), code)
+             for code in "ABCDE"]
+    layer = ET.Element("maplayer")
+    qrp._add_3d_renderer(layer, "id", rules, lambda code: "10",
+                         area_threshold=5_000.0, outsized_height=1.0)
+
+    materials = layer.findall(".//material")
+    assert len(materials) == 10  # five codes, each with a normal and a slab variant
+    assert {material.get("opacity") for material in materials} == {"1"}
+    # The legacy integer is the only facade form QGIS 3 reads.
+    assert {data.get("rendered-facade") for data in layer.findall(".//symbol/data")} == {"3"}
 
 
 def test_median_ignores_an_empty_or_missing_series() -> None:
@@ -285,3 +303,47 @@ def test_results_project_adds_interactive_landscapes_for_finest_grids(tmp_path: 
         )
 
     assert any("10 interactive 3D view(s)" in message for message in messages)
+
+
+def test_generated_project_is_opaque_and_flattens_an_outsized_mosaic_cell(tmp_path: Path) -> None:
+    qgis_dir = tmp_path / "qgis"
+    output_dir = tmp_path / "output" / "geoparquet"
+    qgis_dir.mkdir(parents=True)
+    output_dir.mkdir(parents=True)
+    shutil.copyfile(ROOT / "qgis" / "mesa.qgz", qgis_dir / "mesa.qgz")
+
+    count = 12
+    flat = gpd.GeoDataFrame(
+        {
+            "name_gis_geocodegroup": ["basic_mosaic"] * count,
+            "assets_overlap_total": list(range(1, count + 1)),
+            "sensitivity_code_max": [("A", "B", "C", "D", "E")[i % 5] for i in range(count)],
+            # Eleven ordinary cells and one 500x the median: past the 100x limit.
+            "area_m2": [1_000] * (count - 1) + [500_000],
+        },
+        geometry=[box(10.70 + i * 0.01, 59.90, 10.705 + i * 0.01, 59.905) for i in range(count)],
+        crs="EPSG:4326",
+    )
+    flat.to_parquet(output_dir / "tbl_flat.parquet")
+
+    assert qrp.build_results_project(tmp_path) == qgis_dir / "mesa_results.qgz"
+    root = _read_project(qgis_dir / "mesa_results.qgz")
+
+    layers = [layer for layer in root.findall("./projectlayers/maplayer")
+              if layer.find("renderer-3d") is not None]
+    assert len(layers) == 2
+    # No material anywhere may leave the opaque pass.
+    assert {material.get("opacity") for layer in layers
+            for material in layer.findall(".//material")} == {"1"}
+
+    overlap = next(layer for layer in layers if "overlap" in layer.findtext("layername"))
+    ceiling = float(re.search(
+        r"\* ([0-9.]+)$", overlap.find('.//Option[@name="expression"]').get("value")
+    ).group(1))
+    slab_height = f"{ceiling * qrp._OUTSIZED_HEIGHT_RATIO:.6f}"
+    for layer in layers:
+        slabs = [rule for rule in layer.findall("./renderer-3d/rules/rule")
+                 if rule.get("description").endswith("outsized cell (low slab)")]
+        assert len(slabs) == 5
+        assert {rule.find('.//Option[@name="expression"]').get("value")
+                for rule in slabs} == {slab_height}

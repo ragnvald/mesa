@@ -20,7 +20,8 @@ geocode layer per view:
     maximum, on a recoloured green-to-red A–E ramp
   - sensitivity — extruded by the A–E code itself, A tallest and E short but
     present, on the seed's own sensitivity palette so it matches the 2D map
-Both cap the tallest column at a multiple of the grid's cell width.
+Both cap the tallest column at a multiple of the grid's cell width, and every 3D
+material is fully opaque (QGIS draws anything else without depth writes).
 
 Best-effort by contract: any failure logs and returns without raising, so it can
 never break the processing stage that calls it. See learning.md
@@ -92,20 +93,18 @@ _LANDSCAPE_CELL_ASPECT = 4.0
 _H3_R0_EDGE_M = 1_107_712.591
 _METRES_PER_DEGREE = 111_320.0
 
-# Glassy columns: enough transparency to see the ones behind, a tight white
-# highlight, and a darker ambient so the lit and shaded faces separate. Dial
-# opacity back up towards 1 if the columns start reading as hollow — QGIS draws
-# transparent geometry without depth writes. See learning.md "3D landscape
-# proportions".
-_LANDSCAPE_OPACITY = "0.93"
-# basic_mosaic cells follow the assets they were cut from, so a handful are
-# enormous: in the Kampala demo the largest is 186 km2, 153,000x the median, and
-# at full height it roofs over the whole scene. Cells past this multiple of the
-# group's median area keep their height but turn to glass, so the fine structure
-# under them stays readable. A regular grid never trips it — every cell is the
-# same size. See learning.md "Outsized mosaic cells in 3D".
+# Every 3D material must stay exactly opaque. QGIS draws any opacity != 1 in a
+# blended pass that writes no depth, so a column's roof gets painted over by the
+# walls of columns drawn after it. See learning.md "Transparent 3D materials
+# lose their roofs".
+_LANDSCAPE_OPACITY = "1"
+# basic_mosaic cells follow the assets they were cut from, so a few are huge
+# and would roof over the scene. Cells past this multiple of the group's median
+# area are laid down as low slabs (their height is a fraction of the ceiling), so
+# the fine structure next to them stays readable. A regular grid never trips it.
+# See learning.md "Outsized mosaic cells in 3D".
 _OUTSIZED_CELL_AREA_MULTIPLE = 100
-_OUTSIZED_OPACITY = "0.3"
+_OUTSIZED_HEIGHT_RATIO = 0.04
 # The second landscape category: height straight from the A–E sensitivity code,
 # A tallest. E is deliberately short rather than flat, so a fully assessed low
 # area still reads as covered instead of missing.
@@ -539,8 +538,7 @@ def _sensitivity_3d_rules(sens_ref: ET.Element, *, seed_colors: bool = False
     return result
 
 
-def _polygon_3d_symbol(rgb: tuple[int, int, int], expression: str,
-                       opacity: str = _LANDSCAPE_OPACITY) -> ET.Element:
+def _polygon_3d_symbol(rgb: tuple[int, int, int], expression: str) -> ET.Element:
     symbol = ET.Element("symbol", {"type": "polygon", "material_type": "phong"})
     ET.SubElement(symbol, "data", {
         "alt-clamping": "absolute",
@@ -550,6 +548,8 @@ def _polygon_3d_symbol(rgb: tuple[int, int, int], expression: str,
         "culling-mode": "no-culling",
         "invert-normals": "0",
         "add-back-faces": "0",
+        # Walls|Roof as the legacy integer: QGIS 3 reads only this form (the
+        # "Walls|Roof" keys parse to 0 there), QGIS 4 accepts both.
         "rendered-facade": "3",
     })
     ambient = tuple(max(0, round(value * _LANDSCAPE_AMBIENT_FACTOR)) for value in rgb)
@@ -558,7 +558,7 @@ def _polygon_3d_symbol(rgb: tuple[int, int, int], expression: str,
         "diffuse": _qcolor(rgb),
         "specular": _qcolor((255, 255, 255)),
         "shininess": _LANDSCAPE_SHININESS,
-        "opacity": opacity,
+        "opacity": _LANDSCAPE_OPACITY,
         "ka": "1",
         "kd": "1",
         "ks": _LANDSCAPE_SPECULAR_K,
@@ -574,25 +574,27 @@ def _polygon_3d_symbol(rgb: tuple[int, int, int], expression: str,
 
 
 def _outsized_variants(filter_expression: str, label: str, area_threshold: float | None
-                       ) -> list[tuple[str, str, str]]:
-    """Split an A–E rule into a solid and a glass variant on cell area."""
+                       ) -> list[tuple[str, str, bool]]:
+    """Split an A–E rule into a normal and an outsized-cell variant on cell area."""
     if area_threshold is None:
-        return [(filter_expression, label, _LANDSCAPE_OPACITY)]
+        return [(filter_expression, label, False)]
     limit = f"{area_threshold:.1f}"
     return [
-        # A null area renders solid: unknown is not outsized.
+        # A null area is not outsized: unknown keeps the normal height.
         (f'({filter_expression}) AND coalesce(\"{_AREA_ATTR}\", 0) <= {limit}',
-         label, _LANDSCAPE_OPACITY),
+         label, False),
         (f'({filter_expression}) AND \"{_AREA_ATTR}\" > {limit}',
-         f"{label} — outsized cell", _OUTSIZED_OPACITY),
+         f"{label} — outsized cell (low slab)", True),
     ]
 
 
 def _add_3d_renderer(layer: ET.Element, layer_id: str,
                      rules: list[tuple[str, str, tuple[int, int, int], str | None]],
                      expression: str | Callable[[str | None], str],
-                     area_threshold: float | None = None) -> None:
-    """Rule-based 3D renderer. `expression` may vary per A–E code."""
+                     area_threshold: float | None = None,
+                     outsized_height: float | None = None) -> None:
+    """Rule-based 3D renderer. `expression` may vary per A–E code; outsized
+    cells (past `area_threshold`) get the constant `outsized_height` instead."""
     old = layer.find("renderer-3d")
     if old is not None:
         layer.remove(old)
@@ -607,7 +609,7 @@ def _add_3d_renderer(layer: ET.Element, layer_id: str,
     root_rule = ET.SubElement(renderer, "rules", {"key": "{" + str(uuid.uuid4()) + "}"})
     for filter_expression, label, rgb, code in rules:
         height = expression(code) if callable(expression) else expression
-        for variant, description, opacity in _outsized_variants(
+        for variant, description, outsized in _outsized_variants(
             filter_expression, label, area_threshold
         ):
             rule = ET.SubElement(root_rule, "rule", {
@@ -615,7 +617,9 @@ def _add_3d_renderer(layer: ET.Element, layer_id: str,
                 "description": description,
                 "key": "{" + str(uuid.uuid4()) + "}",
             })
-            rule.append(_polygon_3d_symbol(rgb, height, opacity))
+            rule_height = (f"{outsized_height:.6f}"
+                           if outsized and outsized_height is not None else height)
+            rule.append(_polygon_3d_symbol(rgb, rule_height))
 
 
 def _grid_cell_width_m(family: str, group: str, latitude: float) -> float | None:
@@ -896,7 +900,8 @@ def build_results_project(base_dir: str | Path,
                         display = f"{group} — {label} landscape"
                         layer = _clone_cloned_renderer_layer(sens_ref, group, layer_id, display)
                         _set_text(layer, "datasource", _tbl_flat_source(group, data_only=True))
-                        _add_3d_renderer(layer, layer_id, rules, expression, area_threshold)
+                        _add_3d_renderer(layer, layer_id, rules, expression, area_threshold,
+                                         outsized_height=max_height * _OUTSIZED_HEIGHT_RATIO)
                         projectlayers.append(layer)
                         node.append(_tree_layer_node(
                             layer_id, _tbl_flat_source(group, data_only=True), display, False
