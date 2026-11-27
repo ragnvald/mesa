@@ -1178,8 +1178,64 @@ def release_on_top_when_shown(window, hold_seconds: float = FRONT_HOLD_SECONDS) 
         _start()
 
 
+def _pull_window_onto_a_monitor(hwnd: int) -> None:
+    """Move a window that lies outside its monitor's work area back inside it (Windows).
+
+    Works on the native rectangle: Qt's own geometry can look valid for a window that
+    is on no monitor. See learning.md "Qt can open a window outside every monitor".
+    """
+    import ctypes
+    from ctypes import wintypes
+
+    class MONITORINFO(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT),
+                    ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD)]
+
+    user32 = ctypes.WinDLL("user32")        # an instance of our own: the types set here stay here
+    user32.IsIconic.argtypes = [wintypes.HWND]
+    user32.IsZoomed.argtypes = [wintypes.HWND]
+    user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.GetCursorPos.argtypes = [ctypes.POINTER(wintypes.POINT)]
+    user32.MonitorFromRect.restype = wintypes.HMONITOR
+    user32.MonitorFromRect.argtypes = [ctypes.POINTER(wintypes.RECT), wintypes.DWORD]
+    user32.MonitorFromPoint.restype = wintypes.HMONITOR
+    user32.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
+    user32.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.POINTER(MONITORINFO)]
+    user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
+                                    ctypes.c_int, ctypes.c_int, wintypes.UINT]
+
+    if user32.IsIconic(hwnd) or user32.IsZoomed(hwnd):
+        return
+    rect = wintypes.RECT()
+    if not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+        return
+    monitor = user32.MonitorFromRect(ctypes.byref(rect), 0)            # MONITOR_DEFAULTTONULL
+    if not monitor:
+        # On no monitor at all: take the one the user is looking at.
+        point = wintypes.POINT()
+        user32.GetCursorPos(ctypes.byref(point))
+        monitor = user32.MonitorFromPoint(point, 2)                    # MONITOR_DEFAULTTONEAREST
+    info = MONITORINFO()
+    info.cbSize = ctypes.sizeof(MONITORINFO)
+    if not user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+        return
+    work = info.rcWork
+    slack = 16      # a window against a screen edge overhangs it by its invisible border
+    if (rect.left >= work.left - slack and rect.top >= work.top - slack
+            and rect.right <= work.right + slack and rect.bottom <= work.bottom + slack):
+        return
+    width = min(rect.right - rect.left, work.right - work.left)
+    height = min(rect.bottom - rect.top, work.bottom - work.top)
+    x = min(max(rect.left, work.left), work.right - width)
+    y = min(max(rect.top, work.top), work.bottom - height)
+    user32.SetWindowPos(hwnd, None, x, y, width, height, 0x0004 | 0x0010)   # SWP_NOZORDER | SWP_NOACTIVATE
+
+
 def bring_qt_window_to_front(widget) -> None:
-    """Show a Qt top-level window in front of the window that opened it, and give it focus."""
+    """Show a Qt top-level window in front of the window that opened it, and give it focus.
+
+    On Windows it is first moved inside its monitor if it lies outside.
+    """
     try:
         if widget is None or not hasattr(widget, "raise_"):
             return
@@ -1190,6 +1246,10 @@ def bring_qt_window_to_front(widget) -> None:
         if sys.platform == "win32":
             import ctypes
             hwnd = int(widget.winId())
+            try:
+                _pull_window_onto_a_monitor(hwnd)
+            except Exception:
+                pass
             flags = 0x0001 | 0x0002 | 0x0010          # SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
             user32 = ctypes.windll.user32
             user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, flags)   # HWND_TOPMOST: to the front

@@ -12,7 +12,7 @@ import sys
 import webbrowser
 
 from PySide6.QtCore import Qt, qInstallMessageHandler
-from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
+from PySide6.QtGui import QBrush, QColor, QCursor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QApplication, QFrame, QLabel, QMessageBox, QScrollArea, QWidget
 
 # =====================================================================
@@ -469,6 +469,19 @@ class FitScrollArea(QScrollArea):
         self.fit()
 
 
+def _screen_for_window(window):
+    """The screen a window is on, or for one not shown yet, the one under the pointer.
+
+    Qt opens a window without a position on the pointer's screen, not on window.screen().
+    """
+    screen = None
+    if not window.isVisible():
+        screen = QApplication.screenAt(QCursor.pos())
+    if screen is None and hasattr(window, "screen"):
+        screen = window.screen()
+    return screen or QApplication.primaryScreen()
+
+
 def fit_window_to_content(window, areas=None, chrome: tuple[int, int] = (32, 72),
                           grow_width: bool = True) -> None:
     """Open a window large enough for what its FitScrollArea pages hold, within the screen.
@@ -476,6 +489,7 @@ def fit_window_to_content(window, areas=None, chrome: tuple[int, int] = (32, 72)
     areas: the FitScrollArea pages to make room for (default: the central widget when
     it is one). chrome: width and height the window needs around the page.
     grow_width=False keeps the width and lets wrapped text decide the height.
+    A window not shown yet is also centred on the screen it will open on.
     """
     try:
         if areas is None:
@@ -490,12 +504,18 @@ def fit_window_to_content(window, areas=None, chrome: tuple[int, int] = (32, 72)
         if grow_width:
             width = max([width] + [a.needed_width() + chrome[0] + bar for a in areas])
         height = max([window.height()] + [a.needed_height(width - chrome[0]) + chrome[1] for a in areas])
-        screen = window.screen() if hasattr(window, "screen") else None
-        screen = screen or QApplication.primaryScreen()
-        if screen is not None:
-            room = screen.availableGeometry()
+        screen = _screen_for_window(window)
+        room = screen.availableGeometry() if screen is not None else None
+        if room is not None:
             width, height = min(width, room.width() - 40), min(height, room.height() - 60)
-        window.resize(max(width, window.minimumWidth()), max(height, window.minimumHeight()))
+        width, height = max(width, window.minimumWidth()), max(height, window.minimumHeight())
+        window.resize(width, height)
+        if room is not None and not window.isVisible():
+            # Never leave the position to Qt: for a window too large for the pointer's screen
+            # it can lie outside every monitor. See learning.md "Qt can open a window outside
+            # every monitor". The 40 is the title bar, which move() counts and resize() does not.
+            window.move(room.x() + max(0, (room.width() - width) // 2),
+                        room.y() + max(0, (room.height() - height - 40) // 2))
         for area in areas:
             area.fit()
     except Exception:
