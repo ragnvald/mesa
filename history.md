@@ -1585,3 +1585,89 @@ was moved, unchanged, to the end of the file. Checked offscreen: the old file fa
 `NameError`, the new one opened the window; 133 tests pass. The direct run wrote the idle
 minimap status `output/geoparquet/__chunk_status.json` in the repository, because `base_dir()`
 did not accept the temporary folder it was given; the file is rewritten at every run.
+
+## 2026-11-13 — QGIS 4.4 review of the generated project, and the columns without roofs
+
+Fixed at the user's request: after upgrading to QGIS 4.4 the 3D columns in `qgis/mesa_results.qgz` looked as if they had no top, and the export was to be checked for 4.4. QGIS 4.4 is not installed on the development machine. What is: the OSGeo4W user install with QGIS 3.44.15 in full and 4.2.3 as core, 3D and Python bindings only (no GUI), and the user's own 4.2.0-saved 3D projects under `D:\papers\mesa_method\figures\qgis_basicmosaic\`, which showed how 4.x writes a 3D view.
+
+Against 4.2.3 the generated project was already sound: 97 layers read, no invalid generated layer, no log warning, all 28 landscapes parse with their 280 rules and every saved view resolves its layers. `rendered-facade="3"` was checked and kept: 4.x accepts the integer and 3.44 accepts nothing else. The fly-by keyframes are in map coordinates in both 3.44 and 4.2, as written.
+
+The roofs: every one of the 280 materials carried opacity 0.93 (0.3 on the outsized-cell variants), and QGIS routes any opacity other than 1 into a blended pass with no depth writes and per-entity sorting, so roofs can be overpainted by walls drawn later. This is read from the QGIS source in 3.44, 4.2 and master, not seen on screen. Materials are now opaque (`_LANDSCAPE_OPACITY = "1"`) and outsized mosaic cells are low slabs instead of glass. A regression test and `devtools/check_qgis_project.py` guard it; the checker fails on the old project (280 transparent materials) and passes on the new one in both 4.2.3 and 3.44.15.
+
+Tried and dropped: rendering a 4.x scene offscreen from Python (the 3D canvas class exposes no way to hand it settings), and grabbing the 3.44 GUI's GL window (returns the GUI chrome; a first attempt with a minimised QGIS captured unrelated desktop pixels and was deleted at once, nothing from it kept). `qgis/mesa_results.qgz` in the working tree was regenerated (it is gitignored). Not changed: the user guide still says QGIS 3.36 or newer, authored with 3.44. Open: only a real 4.4 can confirm the tops are back; the checker is the quick way to test that install.
+
+## 2026-11-26 — The report window opened outside the monitors
+
+Fixed at the user's request. MESA 5.7.1 was run from source with the launcher on a Samsung screen (3840x2160 at 300 %, placed above and to the right of the laptop screen at 125 %). Report engine was clicked at 11:44:11, the log says "Ready" at 11:44:22, and the user saw no window; a second click at 11:45:10 changed nothing. The window existed at physical -3849,2878 with size 3258x2315, on neither monitor. It was moved onto the laptop screen by hand (SetWindowPos) and drew normally.
+
+The cause is Qt's placement of a window without a position that is too large for the screen under the pointer; the mechanism and the arithmetic are in learning.md "Qt can open a window outside every monitor". Nothing in `mesa.py`, `mesa_shared.py`, `ui_style.py` or `report_generate.py` set a window position before this.
+
+Changed: `ui_style.fit_window_to_content` sizes a window that is not shown yet against the screen under the pointer and centres it there; `mesa_shared.bring_qt_window_to_front` moves a window that lies outside its monitor's work area back inside (Windows only, native rectangle). New `tests/test_window_placement.py`, which fails on the previous `ui_style.py`; 137 tests pass.
+
+Checked on the monitors attached at the time of the fix, which were not the ones the fault was seen on: Dell 2560x1440 at 100 % as primary, Dell 1920x1080 at 100 % to the right, laptop screen at 125 % to the left at -1920,744. A tall `FitScrollArea` window with the pointer on each screen in turn: before the fix it opened on the wrong monitor from the two secondary screens (from the laptop screen at 472,-217, 1704 pixels tall, title bar above the top of the primary screen); after it, inside the work area of the pointer's screen all three times, and the real report window likewise. The last resort was tried on a window put at -3849,2878 (brought onto the pointer's monitor), on one with its title bar 217 pixels above the screen (brought down), and on two that must stay put (one well inside, one flush against the left edge with its 8 pixel border overhang); both stayed.
+
+Tried first without reproducing the fault, before the user said the launcher had stood on the Samsung: a stand-in launcher on either monitor, a second click on the card, minimize and click again, and moving the window to the other monitor and back. None of these moves the pointer's screen and the window's size apart, which is what it takes.
+
+Open: the 300 % screen was not attached when the fix was made, so the case the user met has been checked by arithmetic and on the 125 % screen, not on that screen. Also seen and left alone: a window dragged from one screen to another with a different scale keeps its logical size and can become taller than the new screen (the report window was 3201x2180 physical on the 2160 pixel Samsung). Nothing was reported to mesa-server or mesa_demodata; neither is affected.
+
+Not covered: the launcher itself. It is shown before it is fitted and nothing brings it to the front, so neither change reaches it. By the same mechanism it would open out of sight if MESA were started with the pointer on a screen that is not at 0,0 and is too small for it. This follows from the rule and was not tried with the launcher.
+
+## 2026-11-26 — A signing step for the Windows build
+
+Asked for by the user: the Windows build is to be signed with Azure Artifact Signing, as the macOS build is signed and notarised. Microsoft passed the organisation identity validation for the user's sole proprietorship the same day; whether a Norwegian enkeltpersonforetak would pass had been the open question, since Microsoft's pages cover organisations and individuals and say nothing about that form.
+
+Written: `devtools/sign_win.py`, which signs a distribution folder with signtool, and a last step in `devtools/build_all.py` that calls it when `MESA_SIGN` is set (`1`: `mesa.exe` and `tools/*.exe`; `all`: also every exe, dll and pyd without a signature). Unset, the build is as before. The signer is read from `secrets/signing.ini`: Azure (endpoint, account, profile, through the dlib) or a certificate by thumbprint, so that another certificate can replace Azure without touching the build. A file that already carries a signature is skipped, which keeps the vendors' signatures (Python, Qt) and lets a run be repeated. `tests/test_sign_win.py` covers which files are chosen and how the ini is read. `devtools/docs/release_procedure.md` has the step.
+
+Installed on the build machine with winget: Azure CLI 2.93.0, Artifact Signing Client Tools 1.0.0 (the dlib lands in `%LOCALAPPDATA%\Microsoft\MicrosoftArtifactSigningClientTools`, and it brought signtool 10.0.26100 with it) and Inno Setup 6.7.3.
+
+Tried with a self-signed certificate on a copy of part of the 5.7.1 build (`mesa.exe`, two helpers, pandas, `python314.dll`): 3 files in the default mode, 45 with `all`, `python314.dll` left alone, and nothing to do on a second run. The signed one-file helper `tiles_create_raster.exe` still starts (`--help`, exit code 0; 30 s against 22 s unsigned, one run each, so not a measurement). The certificate and the copy were removed afterwards; `D:\dist\mesa` was not touched.
+
+Counted in the 5.7.1 build: 798 exe/dll/pyd files, 237 without a valid signature, most of them in pandas, rasterio, pyarrow and pyogrio.
+
+Not done, and not tried: signing against Azure (no certificate profile yet, and no `az login` on the machine), the `signtool verify /pa` step (a self-signed certificate cannot pass it), an installer, and a full build with `MESA_SIGN` set. Open as before: the five helpers are one-file programs that unpack unsigned libraries when they start, which Smart App Control may stop even when the exe is signed.
+
+## 2026-11-26 — First signatures from Azure Artifact Signing
+
+Continued the same day, after the user logged in with `az login`. The signing account is in North Europe, with one certificate profile of type Public Trust, active; the account, profile and endpoint names are kept in `secrets/signing.ini` and not here. The user holds Artifact Signing Certificate Profile Signer on the account. The names were read with `az resource list` and `az rest`; the file is gitignored.
+
+`devtools/sign_win.py --check` signed and verified its throwaway file in 4.3 s. A copy of PyInstaller's unsigned bootloader `run.exe` in a scratch folder was then signed in 3.7 s: status Valid, subject `CN=RAGNVALD LARSENS TJENESTER, O=RAGNVALD LARSENS TJENESTER, L=Trondheim, C=NO`, issuer Microsoft ID Verified CS AOC CA 03, certificate valid 2026-11-25 to 2026-11-28, time stamp from Microsoft's public authority. A second run found nothing to sign.
+
+Two things stood in the way. A plain `az login` failed with AADSTS50076 and "No subscriptions found", because the tenant requires multi-factor authentication; `az login --tenant <id>` asks for it and worked. And VS Code, restarted after an update, still had a PATH without the Azure CLI although the machine PATH in the registry had it. From such a shell the dlib answered "AzureCliCredential authentication failed: Azure CLI not installed", and the 25 lines `sign_win.py` printed were all .NET stack frames, with the reason above them.
+
+Changed in `devtools/sign_win.py`: when `az` is not on PATH, the Azure signer runs signtool with the CLI's `wbin` folder appended to PATH (`find_azure_cli`), and a failure is printed without the stack frames (`_error_tail`). Two tests added, 10 pass. The release procedure names the `--tenant` login. Checked from a shell without `az` on PATH: failed before the change, signed after it.
+
+Not done: a full build with `MESA_SIGN` set, `MESA_SIGN=all`, and the installer. `D:\dist\mesa` (the 5.7.1 build of 2026-10-13) was not touched.
+
+## 2026-11-26 — A signed build and a signed installer
+
+The user asked for the build to be run and the installer files to be written meanwhile, and said during the build that nothing is to be released: no zip, nothing to Zenodo or GitHub.
+
+The build: `MESA_SIGN=1`, full and clean, 4 in parallel, from the working tree at `a4db910` with the uncommitted changes of the day, 628 s in all. The last step signed `mesa.exe` and the five helpers in `tools\` in 33.4 s and verified them; all six show status Valid with the subject RAGNVALD LARSENS TJENESTER. 7733 files, 2061 MB, `mesa_version = 5.7.1`, no `secrets` folder and no `log.txt`. The signed `tiles_create_raster.exe --help` answered with exit code 0 in 22.5 s. `mesa.exe` was not started. The build replaced the 5.7.1 release build of 2026-10-13 in `D:\dist\mesa`; its zip is still in `D:\dist`. This build is not 5.7.1 as released, although it carries that number.
+
+The installer: `devtools/mesa.iss` and `devtools/build_installer.py`, after Phase 1 of A5 in `plans_oversight/plans.md`. Per user without administrator rights, in `%LocalAppData%\Programs\MESA`, a fixed AppId, Start menu shortcut and an optional desktop one, the licence shown and installed as `LICENSE.txt`. An upgrade first removes `_internal` and `tools`, so that a new version does not run on libraries left by the one before; uninstalling removes the same two folders and what was installed, and leaves the workspace alone. The script reads the version from the distribution's own `_internal\config.ini`, and refuses to wrap a signed installer around unsigned exe files. Inno Setup signs through the same signer as the build: it calls `build_installer.py --sign-file` for the uninstaller and for the installer. `tests/test_build_installer.py` has 7 tests; 17 pass together with the signing tests.
+
+Tried first on a stand-in folder with two small exe files: unsigned (2.5 MB), refused when signing was asked for with unsigned programs, and signed, where the compiler's log shows the sign tool run once for the uninstaller and once for the installer. Then on the real build with `lzma2/max`, solid: `D:\dist\MESA-5.7.1-setup.exe`, 1 357 887 592 bytes (the zip of 5.7.1 was 1 502 844 542), 497 s, status Valid, `signtool verify /pa` passes, time stamped.
+
+Not done: nobody has run the installer, so installing, starting from the Start menu, upgrading and uninstalling are untested, and so is the claim that the workspace survives an uninstall. The installer is not hooked into `build_all.py`. `MESA_SIGN=all` has not been run. The publisher name in `mesa.iss` (Ragnvald Larsens Tjenester, after the certificate) is a proposal the user has not confirmed. Nothing was committed, zipped or uploaded.
+
+## 2026-11-27 — The next version is 5.8
+
+The user decided that the work now heads toward version 5.8, partly because of the installation mechanism, and that some other smaller changes will come with it; they were not listed yet. No version stamp was changed, and nothing was committed or released.
+
+## 2026-11-27 — The version number is changed to 5.8.0, not committed
+
+At the user's request the version was changed to 5.8.0, in the wiki as well, with nothing to be committed or pushed yet. In mesa: `mesa_version` in `config.ini`, `VERSION` in `devtools/build_user_guide.py`, and both user guides rebuilt (35 images each, the same file sizes as before; 154 tests pass). In `mesa.wiki`: six lines in Home, Technical, the changelog overview, Data and User-interface that name the current release line or show the version as an example.
+
+Left on 5.7 on purpose: the download links and DOIs (Home, sidebar), since no 5.8.0 is published; the statement in Quickstart about which version is out on which platform; every "from 5.7" statement; and the "new in 5.7" texts in the changelog and in chapter 2 of the user guide, since the changes in 5.8 are not listed yet. A build still stamps 5.7.1 until the `mesa_version` line is committed, because it takes `config.ini` from HEAD.
+
+Noticed and not changed: the wiki still says the macOS build of 5.7.1 follows, although it was published on 2026-10-19 (record 23481060).
+
+## 2026-11-27 — The work of the week is committed and pushed; the wiki is held back
+
+The user asked for everything except the wiki to be committed and pushed, and for the old wiki error about the macOS build to be corrected so that it is right for 5.8.
+
+Committed, one purpose each: the opaque 3D materials (2026-11-13), the hand-on web map, the window placement, the signing step, the installer, the 5.8.0 version stamp, and the documents. The web map (`code/distributable_map.py`, deck.gl under `system_resources/vendor/deckgl/`, written by the QGIS stage to `output/distributable_map`) was in the working tree without a history entry of its own; it is described here from the code, and the session that committed it did not write it.
+
+Left out of git on purpose: the demonstration configuration in the working `config.ini` (only the `mesa_version` line went in), the deletion of the three `input/*/readme.txt` files, which the build takes from git, and the local data in `backup/`, `output/` and `input/evaluate_landuse/`. The Azure account, profile, resource group and subscription names were taken out of the signing entry above before it was committed, since the repository is public.
+
+In `mesa.wiki`, not committed: Home, the sidebar, Quickstart and the changelog no longer say that a macOS build follows. They name 5.8.0 as published for Windows 11 and macOS, with `ZENODO_RECORD_ID` in the links until there is a record. Both statements have to be true before the wiki is pushed. The installation instructions there still describe unzipping.
