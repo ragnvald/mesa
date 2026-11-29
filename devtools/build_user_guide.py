@@ -89,8 +89,8 @@ def build_blocks():
         "The MESA method identifies and evaluates key environmental factors such as ecological significance, biodiversity, species abundance, habitat quality, and the presence of sensitive or protected areas. By combining these factors, the method supports a structured assessment of how pollution incidents may affect the environment.",
         "O método MESA identifica e avalia factores ambientais essenciais, tais como o significado ecológico, a biodiversidade, a abundância de espécies, a qualidade do habitat e a presença de áreas sensíveis ou protegidas. Ao combinar estes factores, o método permite uma avaliação estruturada de como os incidentes de poluição podem afectar o ambiente."))
     add(P(
-        "Complementing the method, the MESA tool provides a Windows desktop workflow for conducting environmental sensitivity assessments and producing map- and report-ready outputs. The current MESA 5.2 build produces:",
-        "Complementando o método, a ferramenta MESA disponibiliza um fluxo de trabalho de ambiente de trabalho Windows para realizar avaliações de sensibilidade ambiental e produzir resultados prontos para mapas e relatórios. A actual versão MESA 5.2 produz:"))
+        "Complementing the method, the MESA tool provides a desktop workflow for Windows and macOS for conducting environmental sensitivity assessments and producing map- and report-ready outputs. The current MESA 5.8 build produces:",
+        "Complementando o método, a ferramenta MESA disponibiliza um fluxo de trabalho de ambiente de trabalho para Windows e macOS para realizar avaliações de sensibilidade ambiental e produzir resultados prontos para mapas e relatórios. A actual versão MESA 5.8 produz:"))
     add(UL(
         ["GeoParquet tables under output/geoparquet/ as the canonical analysis store",
          "MBTiles under output/mbtiles/ for fast map viewing",
@@ -104,8 +104,8 @@ def build_blocks():
         "If you use the packaged distribution, start with mesa.exe. If you are running from source, start with python mesa.py.",
         "Se utilizar a distribuição empacotada, inicie com mesa.exe. Se estiver a executar a partir do código-fonte, inicie com python mesa.py."))
     add(P(
-        "MESA 5.2 is the current release line. The method continues to evolve, and ongoing method development will guide future tool development.",
-        "MESA 5.2 é a linha de versão actual. O método continua a evoluir e o desenvolvimento contínuo do método orientará o desenvolvimento futuro da ferramenta."))
+        "MESA 5.8 is the current release line. The method continues to evolve, and ongoing method development will guide future tool development.",
+        "MESA 5.8 é a linha de versão actual. O método continua a evoluir e o desenvolvimento contínuo do método orientará o desenvolvimento futuro da ferramenta."))
 
     add(H(2, "1.1 System requirements (minimum)", "1.1 Requisitos de sistema (mínimo)"))
     add(UL(
@@ -114,6 +114,11 @@ def build_blocks():
     add(P(
         "Together, the MESA method and tool support better pollution preparedness, response planning, and environmental management. By systematically assessing and mapping environmental sensitivities, stakeholders can make better-informed decisions, prioritize mitigation, and improve coordination across teams.",
         "Em conjunto, o método e a ferramenta MESA apoiam uma melhor preparação para episódios de poluição, planeamento de resposta e gestão ambiental. Ao avaliar e mapear sistematicamente as sensibilidades ambientais, as partes interessadas podem tomar decisões mais informadas, priorizar a mitigação e melhorar a coordenação entre equipas."))
+    add(H(2, "1.2 License", "1.2 Licença"))
+    add(P(
+        "MESA is free software under the GNU General Public License, version 3 or later (GPL-3.0-or-later). Copyright (C) 2023-2026 Ragnvald Larsen. You may use it, study it, change it and pass it on under the terms of that license, and it comes with no warranty. The license text is in LICENSE.txt in the program folder and under License on the About tab, and the source code is at https://github.com/ragnvald/mesa. The libraries MESA is built with have licenses of their own; their texts are in the licenses folder of the program. Your data and the results you produce remain yours.",
+        "O MESA é software livre, distribuído sob a GNU General Public License, versão 3 ou posterior (GPL-3.0-or-later). Copyright (C) 2023-2026 Ragnvald Larsen. Pode utilizá-lo, estudá-lo, modificá-lo e redistribuí-lo nos termos dessa licença, e é fornecido sem qualquer garantia. O texto da licença está em LICENSE.txt na pasta do programa e em License no separador About, e o código-fonte está em https://github.com/ragnvald/mesa. As bibliotecas com que o MESA é construído têm licenças próprias; os respectivos textos estão na pasta licenses do programa. Os seus dados e os resultados que produz continuam a ser seus."))
+
     add(IMG("Conflicting_interests.png",
             "Conflicting interests captured by sensitivity mapping.",
             "Interesses conflituantes captados pelo mapeamento de sensibilidades.",
@@ -121,110 +126,66 @@ def build_blocks():
     add(PB())
 
     # =========================================================================
-    # 2. What's new in MESA 5.7
+    # 2. What's new in MESA 5.8
     # =========================================================================
-    add(H(1, "2. What's new in MESA 5.7", "2. Novidades no MESA 5.7"))
+    add(H(1, "2. What's new in MESA 5.8", "2. Novidades no MESA 5.8"))
     add(P(
-        "MESA 5.7 is a release about scale and safety. Projects take far less disk and memory, map tiles render faster, and a data-loss bug that affected every earlier MESA 5 release is fixed. Around that, the interface was gone through window by window: MESA now asks before unsaved edits are lost, destructive actions are harder to trigger by accident, and the report, the QGIS project and GeoNode publishing have gained new features.",
-        "O MESA 5.7 é uma versão centrada na escala e na segurança. Os projectos ocupam muito menos disco e memória, os mosaicos de mapa são gerados mais depressa, e foi corrigido um erro de perda de dados que afectava todas as versões anteriores do MESA 5. Além disso, a interface foi revista janela a janela: o MESA pergunta agora antes de se perderem edições não guardadas, as acções destrutivas são mais difíceis de accionar por engano, e o relatório, o projecto QGIS e a publicação no GeoNode ganharam novas funcionalidades."))
+        "MESA 5.8 adds a Windows installer, two new ways of handing on the results and a round of security updates. If you use an earlier version, upgrade.",
+        "O MESA 5.8 acrescenta um instalador para Windows, duas novas formas de entregar os resultados e um conjunto de actualizações de segurança. Se utiliza uma versão anterior, actualize."))
 
+    add(H(2, "2.1 Installing on Windows", "2.1 Instalação no Windows"))
     add(P(
-        "MESA 5.7.1 corrects four things in 5.7.0 and adds nothing new. The Welcome and About tabs spelled out the name of the program wrongly; MESA is Mapping Environmentally Sensitive Assets. The Lines tab in Special focus could open empty with an error message. Windows that were too small for their content cut off text and tick boxes; they now open large enough, and scroll when the screen is too low. A black command-line window no longer flashes by during processing. Projects and results are not affected, and nothing needs to be run again.",
-        "O MESA 5.7.1 corrige quatro aspectos da versão 5.7.0 e não acrescenta nada de novo. Os separadores Welcome e About apresentavam o nome do programa por extenso de forma errada; MESA significa Mapping Environmentally Sensitive Assets (Mapeamento de Activos Ambientalmente Sensíveis). O separador Lines em Special focus podia abrir vazio com uma mensagem de erro. As janelas demasiado pequenas para o seu conteúdo cortavam texto e caixas de selecção; agora abrem com tamanho suficiente e permitem deslocar o conteúdo quando o ecrã é demasiado baixo. Deixou de aparecer por instantes uma janela preta de linha de comandos durante o processamento. Os projectos e os resultados não são afectados, e não é necessário voltar a executar nada."))
+        "MESA for Windows now comes with an installer, MESA-5.8.0-setup.exe, signed with the publisher's certificate. It installs for your own user account and needs no administrator rights, puts the program in %LocalAppData%\\Programs\\MESA, adds a Start menu shortcut and replaces an earlier version installed the same way. Your data folder is not touched, neither by an upgrade nor by uninstalling. The zip archive is still available: unzip it into a folder of its own and start mesa.exe.",
+        "O MESA para Windows passa a ter um instalador, MESA-5.8.0-setup.exe, assinado com o certificado do editor. Instala para a sua própria conta de utilizador, sem direitos de administrador, coloca o programa em %LocalAppData%\\Programs\\MESA, acrescenta um atalho no menu Iniciar e substitui uma versão anterior instalada da mesma forma. A sua pasta de dados não é alterada, nem por uma actualização nem pela desinstalação. O arquivo zip continua disponível: descomprima-o numa pasta própria e inicie mesa.exe."))
 
-    add(H(2, "2.1 Read this first: check your mosaic", "2.1 Leia primeiro: verifique o seu mosaico"))
+    add(H(2, "2.2 Security updates", "2.2 Actualizações de segurança"))
     add(P(
-        "If you added an H3 or QDGC level to a project with a large basic_mosaic in any MESA 5 release up to and including 5.6, the mosaic could be deleted without any message, and processing afterwards silently left it out. Open Geocodes and look at the object count next to basic_mosaic. A group listed with 0 objects was emptied by this bug: rebuild the mosaic and run Process again. In 5.7 a geocode table that cannot be read stops the operation instead of being treated as absent.",
-        "Se acrescentou um nível H3 ou QDGC a um projecto com um basic_mosaic grande em qualquer versão do MESA 5 até à 5.6 inclusive, o mosaico podia ser eliminado sem qualquer mensagem, e o processamento seguinte deixava-o de fora em silêncio. Abra Geocodes e veja o número de objectos junto a basic_mosaic. Um grupo listado com 0 objectos foi esvaziado por este erro: reconstrua o mosaico e execute Process de novo. Na 5.7, uma tabela de geocódigos que não pode ser lida interrompe a operação em vez de ser tratada como inexistente."))
+        "MESA 5.8 closes security weaknesses in earlier versions, in the map windows and in libraries that MESA is built with. Text from project data is now always shown as text, the libraries and the Python interpreter are newer, a web engine that MESA did not use is no longer included, and pictures such as map tiles are read only as PNG or JPEG. Treat a data package you have received from others with the same care as any other file from outside.",
+        "O MESA 5.8 corrige fragilidades de segurança de versões anteriores, nas janelas de mapa e em bibliotecas com que o MESA é construído. O texto proveniente dos dados do projecto é agora sempre apresentado como texto, as bibliotecas e o interpretador Python são mais recentes, um motor web que o MESA não utilizava deixou de ser incluído, e imagens como os mosaicos de mapa só são lidas em PNG ou JPEG. Trate um pacote de dados recebido de terceiros com o mesmo cuidado que qualquer outro ficheiro vindo do exterior."))
 
-    add(H(2, "2.2 Smaller projects and nine numbered stages", "2.2 Projectos mais pequenos e nove fases numeradas"))
+    add(H(2, "2.3 Results you can hand on", "2.3 Resultados que pode entregar a outros"))
     add(P(
-        "The analysis table used to store a full copy of a cell's outline on every row of that cell. Outlines are now stored once and looked up when needed. The same project gives identical rows and values in a table about 93% smaller, with unchanged processing time. Existing projects keep working, and running Process again is what shrinks them.",
-        "A tabela de análise guardava uma cópia completa do contorno de cada célula em todas as linhas dessa célula. Os contornos são agora guardados uma só vez e consultados quando necessário. O mesmo projecto produz linhas e valores idênticos numa tabela cerca de 93% mais pequena, com o mesmo tempo de processamento. Os projectos existentes continuam a funcionar, e é a nova execução de Process que os reduz."))
+        "The stage called 7. QGIS, ArcGIS and web map now writes two things in addition to the QGIS project.",
+        "A fase chamada 7. QGIS, ArcGIS and web map produz agora dois resultados além do projecto QGIS."))
     add(UL(
-        ["The Backfill stage is removed. The processing runner now has nine numbered stages: Prep, Intersect, Flatten, Segment, Classification, Tiles, QGIS project, Lines and Analysis.",
-         "Classification is the most expensive stage and is now opt-in. Tick Run Classification as part of Process under Configure, Classification if you want it in every run.",
-         "The QGIS project (qgis/mesa_results.qgz) is its own stage and no longer needs Tiles. It carries two interactive 3D views per geocode layer.",
-         "Study areas work on large projects: the analysis reads only the cells a study-area polygon touches.",
-         "Tiles render faster, and where a zoomed-out pixel covers many cells the highest value now wins, so two runs of the same data give the same picture.",
-         "Generated grid levels are named with two digits (H3_R07, QDGC_L06) so that lists sort in level order. Existing projects and restored packages are renamed automatically."],
-        ["A fase Backfill foi removida. O executor de processamento tem agora nove fases numeradas: Prep, Intersect, Flatten, Segment, Classification, Tiles, QGIS project, Lines e Analysis.",
-         "Classification é a fase mais dispendiosa e passou a ser opcional. Assinale Run Classification as part of Process em Configure, Classification se a quiser em todas as execuções.",
-         "O projecto QGIS (qgis/mesa_results.qgz) é uma fase própria e já não depende de Tiles. Inclui duas vistas 3D interactivas por camada de geocódigos.",
-         "As áreas de estudo funcionam em projectos grandes: a análise lê apenas as células tocadas por um polígono de área de estudo.",
-         "Os mosaicos são gerados mais depressa, e quando um píxel afastado cobre muitas células prevalece agora o valor mais alto, pelo que duas execuções dos mesmos dados dão a mesma imagem.",
-         "Os níveis de grelha gerados têm nomes com dois dígitos (H3_R07, QDGC_L06), para que as listas fiquem ordenadas por nível. Os projectos existentes e os pacotes restaurados são renomeados automaticamente."]))
-    add(IMG("ui_processing_pipeline_run_advanced.png",
-            "The processing runner in Advanced mode, with one tick box per stage.",
-            "O executor de processamento em modo Avançado, com uma caixa de selecção por fase.",
-            width_cm=15.0))
+        ["A 3D web map in output/distributable_map. Double-click view.html to open it in a web browser; nothing needs to be installed and no internet connection is needed. It shows basic_mosaic coloured by sensitivity. To share it, share the whole folder. Titles and texts are edited in data/settings.js, which MESA keeps when it writes the map again. A mosaic with more than 300 000 cells is left out.",
+         "An export for ArcGIS Pro in output/arcgis: a file geodatabase with the results, a map file and two 3D scene files. Import a map file from the Insert tab in ArcGIS Pro. This is a first version, written from Esri's published file specification and not yet opened in ArcGIS, so please report what does not work at https://github.com/ragnvald/mesa/issues. Layers with more than two million cells are left out, and backups do not include the folder.",
+         "The 3D views in the QGIS project have softer, matt lighting and columns three times as high, so that differences between areas are easier to see. Columns also keep their tops in QGIS 4.4."],
+        ["Um mapa web 3D em output/distributable_map. Faça duplo clique em view.html para o abrir num navegador; não é necessário instalar nada nem ter ligação à Internet. Mostra o basic_mosaic colorido por sensibilidade. Para o partilhar, partilhe a pasta completa. Os títulos e textos editam-se em data/settings.js, que o MESA mantém quando volta a escrever o mapa. Um mosaico com mais de 300 000 células é omitido.",
+         "Uma exportação para o ArcGIS Pro em output/arcgis: uma geodatabase de ficheiros com os resultados, um ficheiro de mapa e dois ficheiros de cena 3D. Importe um ficheiro de mapa no separador Insert do ArcGIS Pro. É uma primeira versão, escrita a partir da especificação de ficheiros publicada pela Esri e ainda não aberta no ArcGIS, pelo que agradecemos que comunique o que não funcionar em https://github.com/ragnvald/mesa/issues. As camadas com mais de dois milhões de células são omitidas, e as cópias de segurança não incluem a pasta.",
+         "As vistas 3D do projecto QGIS têm uma iluminação mais suave e mate e colunas três vezes mais altas, para que as diferenças entre áreas se vejam melhor. As colunas mantêm também o topo no QGIS 4.4."]))
 
-    add(H(2, "2.3 MESA asks before your edits are lost", "2.3 O MESA pergunta antes de se perderem edições"))
+    add(H(2, "2.4 Line results differ slightly from earlier versions", "2.4 Os resultados de linhas diferem ligeiramente das versões anteriores"))
     add(P(
-        "Every window with editable fields now asks Save, Discard or Cancel before edits would be lost: on close, on Reload, on Previous and Next in the Atlas editor, and before a job that rewrites what is being edited. Cancel is the default answer.",
-        "Todas as janelas com campos editáveis perguntam agora Save, Discard ou Cancel antes de se perderem edições: ao fechar, em Reload, em Previous e Next no editor de Atlas, e antes de uma tarefa que reescreve o que está a ser editado. Cancel é a resposta por omissão."))
-    add(UL(
-        ["Exit is in the top right corner of every window, and each window has one highlighted main action.",
-         "Destructive buttons are marked as such, and Enter no longer confirms a deletion. The safe answer is the default for Clear output, Restore, Move workspace and deleting geocode groups.",
-         "A running job cannot be started twice: its buttons are locked until it finishes.",
-         "Parameters no longer overwrites edits made in Assets. It saves only importance and susceptibility, and no longer saves by itself on close."],
-        ["Exit está no canto superior direito de todas as janelas, e cada janela tem uma acção principal destacada.",
-         "Os botões destrutivos estão assinalados como tal, e Enter já não confirma uma eliminação. A resposta segura é a predefinida em Clear output, Restore, Move workspace e na eliminação de grupos de geocódigos.",
-         "Uma tarefa em curso não pode ser iniciada duas vezes: os seus botões ficam bloqueados até terminar.",
-         "Parameters já não substitui edições feitas em Assets. Guarda apenas a importância e a susceptibilidade, e deixou de guardar automaticamente ao fechar."]))
+        "MESA 5.8 uses a newer projection library, which computes the corridors around lines more accurately. In our test the corridor areas came out 0.07 to 0.17 percent larger, and the number of segments can change. The new figures are the correct ones. The tables for areas and cells were the same as before. Run the Lines stage again if you want line results that match this version.",
+        "O MESA 5.8 utiliza uma biblioteca de projecções mais recente, que calcula com maior exactidão os corredores em torno das linhas. No nosso teste, as áreas dos corredores ficaram 0,07 a 0,17 por cento maiores, e o número de segmentos pode mudar. Os novos valores são os correctos. As tabelas de áreas e células ficaram iguais às anteriores. Execute de novo a fase Lines se quiser resultados de linhas que correspondam a esta versão."))
 
-    add(H(2, "2.4 Lines and study areas are edited the same way", "2.4 Linhas e áreas de estudo editam-se da mesma forma"))
+    add(H(2, "2.5 Corrections", "2.5 Correcções"))
+    add(UL(
+        ["Compare study areas stays open. In earlier versions the window could close as soon as it had opened.",
+         "The map preview in the atlas editor shows OpenStreetMap again, in place of tiles saying that access is blocked.",
+         "Exit in Special focus asks about unsaved edits again. In 5.7.0 and 5.7.1 it closed the window without asking.",
+         "Windows open on a screen you can see. On computers with several screens a large window, such as the report window, could open outside all of them.",
+         "A data folder kept from an earlier version now receives the settings a newer version has added to config.ini. Your own values are kept."],
+        ["Compare study areas mantém-se aberta. Em versões anteriores a janela podia fechar-se logo depois de abrir.",
+         "A pré-visualização de mapa no editor de atlas volta a mostrar o OpenStreetMap, em vez de mosaicos a indicar que o acesso está bloqueado.",
+         "Exit em Special focus volta a perguntar pelas edições não guardadas. Nas versões 5.7.0 e 5.7.1 fechava a janela sem perguntar.",
+         "As janelas abrem num ecrã que consegue ver. Em computadores com vários ecrãs, uma janela grande, como a do relatório, podia abrir fora de todos eles.",
+         "Uma pasta de dados mantida de uma versão anterior recebe agora as definições que uma versão mais recente acrescentou a config.ini. Os seus valores são mantidos."]))
+
+    add(H(2, "2.6 Upgrading from an earlier version", "2.6 Actualizar a partir de uma versão anterior"))
+    add(UL(
+        ["Projects open as before. MESA asks whether to continue with the existing data, since it was last used with another version: answer that you continue.",
+         "Run Process again, with the QGIS stage ticked, to get the web map, the ArcGIS export and the new 3D views.",
+         "Coming from 5.6 or earlier: run Process again to get the smaller analysis table. Classification no longer runs automatically; tick it under Configure, Classification if you rely on it. Scripts that pass --no-backfill to the processing runner must drop it."],
+        ["Os projectos abrem como antes. O MESA pergunta se quer continuar com os dados existentes, porque foram usados pela última vez com outra versão: responda que continua.",
+         "Execute Process de novo, com a fase QGIS assinalada, para obter o mapa web, a exportação para ArcGIS e as novas vistas 3D.",
+         "Se vem da 5.6 ou anterior: execute Process de novo para obter a tabela de análise mais pequena. Classification deixou de ser executada automaticamente; assinale-a em Configure, Classification se depender dela. Os scripts que passam --no-backfill ao executor de processamento têm de o retirar."]))
+
+    add(H(2, "2.7 Coming from 5.6 or earlier: check your mosaic", "2.7 Se vem da 5.6 ou anterior: verifique o seu mosaico"))
     add(P(
-        "The two tabs of the Special focus window used to follow different rules: Lines kept changes until you saved, while the other tab wrote every change at once with no way back. Both now have Save and Discard, the same layout (toolbar, list, form, map) and the same way of adding an item: click the points and finish with Enter or a double-click. The second tab is called Study areas.",
-        "Os dois separadores da janela Special focus seguiam regras diferentes: Lines mantinha as alterações até guardar, enquanto o outro separador escrevia cada alteração de imediato, sem retorno. Ambos têm agora Save e Discard, a mesma disposição (barra de ferramentas, lista, formulário, mapa) e a mesma forma de acrescentar um elemento: clique nos pontos e termine com Enter ou com um duplo clique. O segundo separador chama-se Study areas."))
-    add(P(
-        "Three faults that affected figures were fixed at the same time. A study area with only a drawn polygon could be invisible to Process and the report, results for deleted polygons stayed in the totals, and nothing said when a study area had been edited after its analysis ran. The tab, the report and Compare study areas now say so.",
-        "Foram corrigidas ao mesmo tempo três falhas que afectavam os valores. Uma área de estudo apenas com um polígono desenhado podia ficar invisível para Process e para o relatório, os resultados de polígonos eliminados permaneciam nos totais, e nada indicava que uma área de estudo tinha sido editada depois de a sua análise ter sido executada. O separador, o relatório e Compare study areas passam a indicá-lo."))
-    add(IMG("ui_line_manage.png",
-            "Special focus: lines and study areas are edited in two tabs with the same layout.",
-            "Special focus: as linhas e as áreas de estudo são editadas em dois separadores com a mesma disposição.",
-            width_cm=15.0))
-
-    add(H(2, "2.5 The Word report", "2.5 O relatório Word"))
-    add(UL(
-        ["Maps are wider and have a margin around the data. A heading, its introduction, the map and its legend stay on the same page, and table rows no longer split across pages.",
-         "The Other maps and atlas tile pages have a colour key under each map.",
-         "The table of geocode groups shows the average and the total area of the cells in each group.",
-         "The Classification section lists the sensitivity types in a table and draws each type as a grid of importance against susceptibility, with an explanation of how to read it.",
-         "A status line under the progress bar says which map is being drawn, how many basemap tiles are being downloaded and roughly how much time is left.",
-         "Only one report can run at a time. Pressing Create report while one is running says so and when it started."],
-        ["Os mapas são mais largos e têm uma margem em redor dos dados. Um título, a sua introdução, o mapa e a legenda ficam na mesma página, e as linhas das tabelas já não se dividem entre páginas.",
-         "As páginas Other maps e as dos mosaicos do atlas têm uma chave de cores sob cada mapa.",
-         "A tabela dos grupos de geocódigos mostra a área média e a área total das células de cada grupo.",
-         "A secção Classification apresenta os tipos de sensibilidade numa tabela e desenha cada tipo como uma grelha de importância por susceptibilidade, com uma explicação de como a ler.",
-         "Uma linha de estado sob a barra de progresso indica que mapa está a ser desenhado, quantos mosaicos de mapa-base estão a ser descarregados e quanto tempo falta, aproximadamente.",
-         "Só pode ser executado um relatório de cada vez. Se premir Create report com um relatório em curso, o MESA indica-o e diz quando começou."]))
-    add(IMG("ui_report_generate.png",
-            "The report window, where you choose what the report contains.",
-            "A janela do relatório, onde se escolhe o conteúdo do relatório.",
-            width_cm=15.0))
-
-    add(H(2, "2.6 Publishing, assets and project data", "2.6 Publicação, activos e dados do projecto"))
-    add(UL(
-        ["Publish to GeoNode creates one map per geocode group, with Sensitivity, OWA index, Importance, number of asset groups and number of asset objects as switchable layers styled as in MESA. It can also create a dashboard per geocode group and segmentation level, and a Manage server tab lists and deletes what is on the server.",
-         "Upload assets copies .gpkg, .shp or .parquet files from anywhere on disk into the asset folder and offers to import them. Delete asset removes one asset group from the project and leaves the source file in place.",
-         "Delete all data on the Manage data tab empties results and source folders. config.ini and input/settings.xlsx are kept.",
-         "MESA is delivered without project data. Demonstration packages are published separately on Zenodo; see section 3.2."],
-        ["Publish to GeoNode cria um mapa por grupo de geocódigos, com Sensitivity, OWA index, Importance, número de grupos de activos e número de objectos de activos como camadas comutáveis, com o mesmo estilo do MESA. Pode também criar um painel por grupo de geocódigos e por nível de segmentação, e um separador Manage server lista e elimina o que está no servidor.",
-         "Upload assets copia ficheiros .gpkg, .shp ou .parquet de qualquer local do disco para a pasta de activos e propõe a sua importação. Delete asset remove um grupo de activos do projecto e mantém o ficheiro de origem.",
-         "Delete all data, no separador Manage data, esvazia os resultados e as pastas de origem. config.ini e input/settings.xlsx são mantidos.",
-         "O MESA é distribuído sem dados de projecto. Os pacotes de demonstração são publicados separadamente no Zenodo; ver a secção 3.2."]))
-
-    add(H(2, "2.7 Upgrading from an earlier version", "2.7 Actualizar a partir de uma versão anterior"))
-    add(UL(
-        ["Projects from earlier versions open as before. Grid names are migrated on first start.",
-         "Run Process again to get the smaller analysis table.",
-         "Scripts that pass --no-backfill to the processing runner must drop it, because the flag no longer exists. backfill_max_workers in config.ini is ignored.",
-         "If you relied on Classification running automatically, tick it under Configure, Classification."],
-        ["Os projectos de versões anteriores abrem como antes. Os nomes das grelhas são migrados no primeiro arranque.",
-         "Execute Process de novo para obter a tabela de análise mais pequena.",
-         "Os scripts que passam --no-backfill ao executor de processamento têm de o retirar, porque o argumento já não existe. backfill_max_workers em config.ini é ignorado.",
-         "Se dependia da execução automática de Classification, assinale-a em Configure, Classification."]))
+        "If you added an H3 or QDGC level to a project with a large basic_mosaic in any MESA 5 release up to and including 5.6, the mosaic could be deleted without any message, and processing afterwards silently left it out. Open Geocodes and look at the object count next to basic_mosaic. A group listed with 0 objects was emptied by this bug: rebuild the mosaic and run Process again.",
+        "Se acrescentou um nível H3 ou QDGC a um projecto com um basic_mosaic grande em qualquer versão do MESA 5 até à 5.6 inclusive, o mosaico podia ser eliminado sem qualquer mensagem, e o processamento seguinte deixava-o de fora em silêncio. Abra Geocodes e veja o número de objectos junto a basic_mosaic. Um grupo listado com 0 objectos foi esvaziado por este erro: reconstrua o mosaico e execute Process de novo."))
     add(PB())
 
     # =========================================================================
@@ -247,10 +208,10 @@ def build_blocks():
     add(H(2, "3.2 Getting ready", "3.2 Preparação"))
     add(OL(
         ["System: Windows 11, minimum 16 GB RAM, minimum 8 CPU cores, and optional QGIS for atlas authoring.",
-         "Workspace: unzip the latest MESA release (packaged) or clone the repository (source). Keep the folder structure intact.",
+         "Program: run the latest MESA installer, or unzip the zip archive into a folder of its own (packaged), or clone the repository (source). Keep the folder structure intact.",
          "Disk space: plan for several GB free space for GeoParquet, MBTiles, logs, reports, and temporary processing files."],
         ["Sistema: Windows 11, mínimo 16 GB de RAM, mínimo 8 núcleos de CPU, e QGIS opcional para autoria do atlas.",
-         "Espaço de trabalho: descomprima a versão mais recente do MESA (empacotada) ou clone o repositório (código-fonte). Mantenha a estrutura de pastas intacta.",
+         "Programa: execute o instalador mais recente do MESA, ou descomprima o arquivo zip numa pasta própria (empacotado), ou clone o repositório (código-fonte). Mantenha a estrutura de pastas intacta.",
          "Espaço em disco: planeie vários GB de espaço livre para GeoParquet, MBTiles, registos, relatórios e ficheiros temporários de processamento."]))
 
     add(TBL(
@@ -344,6 +305,11 @@ def build_blocks():
         "After the first end-to-end run, every stage's output sits on disk and downstream stages can be re-run on their own. To explore parameter changes, switch the runner to Advanced and tick only the stages affected by your change. The full mapping from 'what I changed' to 'which stages I need to rerun' is in section 10.2 Iterative workflow.",
         "Após a primeira execução completa, o resultado de cada fase fica em disco e as fases a jusante podem ser executadas isoladamente. Para explorar alterações de parâmetros, mude o executor para Avançado e seleccione apenas as fases afectadas pela sua alteração. O mapeamento completo entre 'o que alterei' e 'que fases preciso de reexecutar' está na secção 10.2 Fluxo iterativo."))
 
+    add(IMG("ui_processing_pipeline_run_advanced.png",
+            "The processing runner in Advanced mode, with one tick box per stage.",
+            "O executor de processamento em modo Avançado, com uma caixa de selecção por fase.",
+            width_cm=15.0))
+
     add(H(2, "3.6 Reviewing results", "3.6 Rever os resultados"))
     add(P(
         "After processing, use Workflows → Results (step 4): Maps opens one tabbed window with Overview (index/sensitivity layers), Segmentation (the Segment-stage output), and Assets (imported asset layers), with linked zoom & pan, opacity, a basemap selector, and PNG export; Compare study areas compares analysis groups side by side; and Report engine creates a Word report from the latest outputs.",
@@ -367,8 +333,8 @@ def build_blocks():
     # =========================================================================
     add(H(1, "4. Desktop user interface", "4. Interface gráfica"))
     add(P(
-        "The MESA 5.2 desktop launcher opens on the Welcome tab, where you can name the project and add a short description, then continue to Workflows. The Workflows tab organizes the project into four practical phases: prepare data, configure the project, run processing, and review results.",
-        "O iniciador MESA 5.2 abre no separador Boas-vindas, onde pode nomear o projecto e adicionar uma breve descrição, e depois continuar para Fluxos de trabalho. O separador Fluxos de trabalho organiza o projecto em quatro fases práticas: preparar dados, configurar o projecto, executar o processamento e rever os resultados."))
+        "The MESA 5 desktop launcher opens on the Welcome tab, where you can name the project and add a short description, then continue to Workflows. The Workflows tab organizes the project into four practical phases: prepare data, configure the project, run processing, and review results.",
+        "O iniciador MESA 5 abre no separador Boas-vindas, onde pode nomear o projecto e adicionar uma breve descrição, e depois continuar para Fluxos de trabalho. O separador Fluxos de trabalho organiza o projecto em quatro fases práticas: preparar dados, configurar o projecto, executar o processamento e rever os resultados."))
     add(IMG("ui_workflows.png",
             "Desktop launcher: Workflows tab.",
             "Iniciador do ambiente de trabalho: separador Fluxos de trabalho.",
@@ -1032,17 +998,17 @@ def build_blocks():
     add(H(2, "11.3 'Nothing happens' when clicking a map button",
           "11.3 'Nada acontece' ao clicar num botão de mapa"))
     add(P(
-        "In the packaged app, some helper tools are launched in-process and others are started as separate processes from tools/. Open PowerShell in the MESA folder and run the standalone helper directly to see errors: tools\\map_overview.exe, tools\\asset_map_view.exe, tools\\analysis_setup.exe, tools\\line_manage.exe, tools\\tiles_create_raster.exe.",
-        "Na aplicação empacotada, alguns auxiliares são lançados no mesmo processo e outros como processos separados a partir de tools/. Abra a PowerShell na pasta do MESA e execute o auxiliar autónomo directamente para ver os erros: tools\\map_overview.exe, tools\\asset_map_view.exe, tools\\analysis_setup.exe, tools\\line_manage.exe, tools\\tiles_create_raster.exe."))
+        "In the packaged app, some helper tools are launched in-process and others are started as separate processes from tools/. Open PowerShell in the MESA folder and run the standalone helper directly to see errors: tools\\combined_map.exe, tools\\special_focus.exe, tools\\segmentation_setup.exe, tools\\segmentation_run.exe, tools\\tiles_create_raster.exe.",
+        "Na aplicação empacotada, alguns auxiliares são lançados no mesmo processo e outros como processos separados a partir de tools/. Abra a PowerShell na pasta do MESA e execute o auxiliar autónomo directamente para ver os erros: tools\\combined_map.exe, tools\\special_focus.exe, tools\\segmentation_setup.exe, tools\\segmentation_run.exe, tools\\tiles_create_raster.exe."))
 
     add(H(2, "11.4 Common Windows setup pitfalls",
           "11.4 Armadilhas comuns na instalação Windows"))
     add(UL(
         ["Running from a protected folder (e.g. C:\\Program Files) can prevent MESA from writing output/ and logs. Prefer a user-writable workspace folder.",
-         "Unzipping 'partial' releases: keep the shipped folder structure intact (input/, output/, tools/, system_resources/, qgis/, config.ini).",
+         "Unzipping 'partial' releases: mesa.exe, the tools folder and the _internal folder must stay together.",
          "On fresh Windows installs, maps may fail until all Windows updates and runtimes (including WebView2) are in place."],
         ["Executar a partir de uma pasta protegida (p. ex. C:\\Program Files) pode impedir o MESA de escrever em output/ e nos registos. Prefira uma pasta de espaço de trabalho com permissão de escrita do utilizador.",
-         "Descompactar versões 'parciais': mantenha a estrutura de pastas entregue (input/, output/, tools/, system_resources/, qgis/, config.ini).",
+         "Descompactar versões 'parciais': mesa.exe, a pasta tools e a pasta _internal têm de ficar juntos.",
          "Em instalações Windows novas, os mapas podem falhar até que todas as actualizações Windows e runtimes (incluindo WebView2) estejam instalados."]))
 
     add(H(2, "11.5 Processing aborts at flatten with PRE-FLIGHT ABORT",
@@ -1165,6 +1131,7 @@ def _add_cover(doc, lang):
         author_label = "Author"
         affil_label = "Affiliation"
         date_label = "Issued"
+        license_label = "License"
         today = date.today()
         date_text = today.strftime("%B %Y")
     else:
@@ -1174,6 +1141,7 @@ def _add_cover(doc, lang):
         author_label = "Autor"
         affil_label = "Afiliação"
         date_label = "Edição"
+        license_label = "Licença"
         today = date.today()
         date_text = f"{PT_MONTHS[today.month - 1]} de {today.year}"
 
@@ -1216,6 +1184,7 @@ def _add_cover(doc, lang):
         (author_label, AUTHOR),
         (affil_label, AFFILIATION),
         (date_label, date_text),
+        (license_label, "GPL-3.0-or-later"),
     ]:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
