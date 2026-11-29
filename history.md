@@ -1785,3 +1785,38 @@ looks like a success". 214 tests passed, 1 skipped. No packaged build was made.
 Noticed and left as they are: the Classification card and the asset editor's buttons are clipped
 at default window size; one AI description read the overlap count as a depth in kilometres;
 shapely 2.2 warns that `shapely.ops.transform` is deprecated.
+
+## 2026-11-29 — MESA 5.8.0 built, signed and notarised for macOS
+
+Built from `df6898f` with Developer ID and a secure timestamp; the bundle check passed. Apple
+accepted submission `490f44e4-f320-4712-bc26-25c2813b7ee1` with no issues. The stapled app, also
+inside the disk image, is reported by Gatekeeper as "Notarized Developer ID".
+`MESA_580_macos_2026_11_29.dmg`, 302 740 529 bytes, MD5 `db46b401ec85b6a9bf32f9cb4f4352a8`, on the
+build machine's desktop. Before submission the packaged binary ran the pipeline and the detailed
+report headless on a copy of the coastal zone sample, and the main, comparison and atlas windows
+opened. Not done: a hands-on test, a Windows build from the same commit, Zenodo and the GitHub
+release.
+
+Found while testing, not fixed: in a packaged build, worker processes run `_bootstrap_config()`,
+because `mesa.py` calls `freeze_support()` only in the `__main__` block at its foot. 5.7.1 has the
+same order. In the first test, where the helper's data folder was not the default one and the
+default one was empty, a worker moved config.ini, input and output into the default folder during
+the pipeline run, which then failed. No path to that state was found through the launcher.
+
+## 2026-11-29 (evening) — The worker start-up order fixed, and the macOS build made again
+
+The user asked for the fault in the entry above to be fixed and the build repeated (`638677f`,
+see learning.md "A packaged worker runs mesa.py as __main__"). In the new packaged build the
+scenario that had failed ran to the end with the data left in place and the default folder empty;
+on a default data folder the pipeline ran both headless and from the Process button in the app,
+and the detailed report was written. 215 tests passed, 1 skipped, before the build.
+
+Signed from `638677f`, accepted by Apple with no issues (submission
+`8597cc74-9b8b-4182-a7d2-0b039e6df044`), stapled and packed as `MESA_580_macos_2026_11_29.dmg`,
+302 667 011 bytes, MD5 `6bbfeab1dc94c6c29a639bedc33003e2`. It replaces the image from `df6898f`
+(MD5 `db46b401ec85b6a9bf32f9cb4f4352a8`), which should not be published.
+
+One thing is unexplained: after the first run from the button the app was no longer running when
+it was to be closed, some time after the pipeline had completed. No crash report was found, and a
+second run stayed open for four minutes. Still not done: a hands-on test, a Windows build from
+the same commit, Zenodo and the GitHub release.
