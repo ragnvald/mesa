@@ -81,3 +81,9 @@ def test_tile_maths_round_trip():
     x, y = dm._tile_xy(10.75, 59.91, 10)
     lon, lat = dm._tile_lonlat(x, y, 10)
     assert abs(lon - 10.75) < 1e-9 and abs(lat - 59.91) < 1e-9
+
+
+def test_the_projects_own_colours_are_used(tmp_path: Path) -> None:
+    lines = ["[A]", "category_colour = #010203", "description = Top ; a remark"]
+    (tmp_path / "config.ini").write_text(chr(10).join(lines), encoding="utf-8")
+    assert dm._read_classes(tmp_path)["A"] == {"colour": "#010203", "description": "Top"}

@@ -39,7 +39,8 @@ def _vendor_deckgl_dir(base_dir: Path) -> Path:
 
 
 def _read_classes(base_dir: Path) -> dict[str, dict[str, str]]:
-    cfg = configparser.ConfigParser(inline_comment_prefixes=(";", "#"), strict=False, interpolation=None)
+    # Only ";" starts a comment after a value: with "#" the colours, #bd0026, read as empty.
+    cfg = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False, interpolation=None)
     try:
         cfg.read(Path(base_dir) / "config.ini", encoding="utf-8")
     except Exception:
