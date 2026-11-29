@@ -4,7 +4,7 @@
 PySide6 UI (migrated from ttkbootstrap).
 """
 
-from mesa_shared import find_base_dir
+from mesa_shared import PILLOW_FORMATS, find_base_dir
 from mesa_constants import TABLE_ATLAS, TABLE_ASSET_GROUP, TABLE_FLAT
 
 import argparse
@@ -725,7 +725,7 @@ class AtlasManagerWindow(QMainWindow):
                     url = f"https://tile.openstreetmap.org/{zoom}/{x}/{y}.png"
                     with urllib.request.urlopen(url, timeout=5) as response:
                         data = response.read()
-                    tile_img = PILImage.open(io.BytesIO(data)).convert("RGB")
+                    tile_img = PILImage.open(io.BytesIO(data), formats=PILLOW_FORMATS).convert("RGB")
                     mosaic.paste(tile_img, (xi * tile_size, yi * tile_size))
                 except Exception:
                     pass

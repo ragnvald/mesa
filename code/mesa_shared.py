@@ -19,6 +19,10 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+# The picture formats MESA has Pillow read: map tiles and its own figures. Pillow picks a
+# decoder from a file's content, so an open() without this reaches every decoder it has.
+PILLOW_FORMATS = ("PNG", "JPEG")
+
 
 def set_windows_app_user_model_id(app_id: str = "com.mindland.mesa") -> None:
     """Windows taskbar: give this process an explicit AppUserModelID so the

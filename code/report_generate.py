@@ -14,7 +14,7 @@ from PySide6.QtGui import QIcon, QFont
 from PySide6.QtCore import Qt, QSize, Signal, QObject
 from ui_style import FitScrollArea, apply_shared_stylesheet, fit_window_to_content
 
-from mesa_shared import ensure_bundled_geo_data as _ensure_geo_data
+from mesa_shared import PILLOW_FORMATS, ensure_bundled_geo_data as _ensure_geo_data
 from report_progress import ReportProgress, load_history, save_history
 _ensure_geo_data()  # repair a machine-wide PROJ/GDAL env before the GIS stack loads
 import geopandas as gpd
@@ -2158,7 +2158,7 @@ def _load_cached_tile(cache_path: Path):
         except Exception:
             return None
     try:
-        with PILImage.open(cache_path) as pil_img:
+        with PILImage.open(cache_path, formats=PILLOW_FORMATS) as pil_img:
             return pil_img.convert("RGB")
     except Exception:
         try:
@@ -2414,7 +2414,7 @@ def _plot_basemap(ax, crs_epsg=3857, base_dir: str | None = None):
 
         for (tz, tx, ty), data in _fetch_osm_tiles(missing, _tile_arrived).items():
             try:
-                img = PILImage.open(io.BytesIO(data)).convert("RGB")
+                img = PILImage.open(io.BytesIO(data), formats=PILLOW_FORMATS).convert("RGB")
             except Exception:
                 continue
             _save_tile_to_cache(cache_root / str(tz) / str(tx) / f"{ty}.png", data)
@@ -2864,7 +2864,7 @@ def render_mbtiles_to_png_best_fit(mbtiles_path: str,
                     tile_bytes = _get_mbtiles_tile_bytes(conn, z, xt, yt)
                     if tile_bytes:
                         try:
-                            tile_img = PILImage.open(io.BytesIO(tile_bytes)).convert("RGBA")
+                            tile_img = PILImage.open(io.BytesIO(tile_bytes), formats=PILLOW_FORMATS).convert("RGBA")
                         except Exception:
                             tile_img = blank
                     else:
@@ -4326,7 +4326,7 @@ def compile_docx(output_docx: str, order_list: list):
         """Add a picture at up to target_width_cm, but reduce width if needed to keep height <= max_height_cm."""
         out_w_cm = float(target_width_cm)
         try:
-            with PILImage.open(img_path) as im:
+            with PILImage.open(img_path, formats=PILLOW_FORMATS) as im:
                 w_px, h_px = im.size
             if w_px and h_px and w_px > 0 and h_px > 0:
                 aspect = float(h_px) / float(w_px)
@@ -4577,7 +4577,7 @@ def compile_docx(output_docx: str, order_list: list):
                         doc.add_picture(path, width=Cm(float(MAX_LEGEND_WIDTH_CM)))
                     # Atlas: clamp height to keep pages readable
                     elif _is_atlas_image(path):
-                        with PILImage.open(path) as im:
+                        with PILImage.open(path, formats=PILLOW_FORMATS) as im:
                             w_px, h_px = im.size
                         if w_px > 0 and h_px > 0:
                             aspect = float(h_px) / float(w_px)

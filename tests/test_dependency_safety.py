@@ -1,11 +1,14 @@
-"""The build refuses an environment that differs from its pins."""
+"""The build refuses an environment that differs from its pins, and Pillow reads only PNG and JPEG."""
 from __future__ import annotations
 
+import io
+import re
 import sys
 from importlib import metadata
 from pathlib import Path
 
 import pytest
+from PIL import Image, UnidentifiedImageError
 
 ROOT = Path(__file__).resolve().parents[1]
 for folder in (ROOT / "devtools", ROOT / "code"):
@@ -14,6 +17,7 @@ for folder in (ROOT / "devtools", ROOT / "code"):
 
 import build_all  # noqa: E402
 import check_requirements  # noqa: E402
+from mesa_shared import PILLOW_FORMATS  # noqa: E402
 
 
 def _requirements(tmp_path: Path) -> Path:
@@ -57,3 +61,39 @@ def test_a_wrong_environment_stops_the_build_before_anything_is_emptied(monkeypa
     with pytest.raises(SystemExit):
         build_all.main()
     assert touched == []
+
+
+def _picture(fmt: str, **options) -> io.BytesIO:
+    buffer = io.BytesIO()
+    Image.new("RGB", (8, 8), (10, 20, 30)).save(buffer, fmt, **options)
+    buffer.seek(0)
+    return buffer
+
+
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG"])
+def test_png_and_jpeg_are_read(fmt: str) -> None:
+    with Image.open(_picture(fmt), formats=PILLOW_FORMATS) as image:
+        assert image.size == (8, 8)
+
+
+def test_a_camera_jpeg_with_a_second_picture_inside_is_still_read() -> None:
+    second = Image.new("RGB", (8, 8))
+    with Image.open(_picture("MPO", save_all=True, append_images=[second]), formats=PILLOW_FORMATS) as image:
+        assert image.size == (8, 8)
+
+
+@pytest.mark.parametrize("fmt", ["TIFF", "GIF", "BMP"])
+def test_other_formats_are_refused_whatever_the_file_is_called(fmt: str) -> None:
+    with pytest.raises(UnidentifiedImageError):
+        Image.open(_picture(fmt), formats=PILLOW_FORMATS)
+
+
+def test_every_pillow_open_in_mesa_names_the_allowed_formats() -> None:
+    sources = [ROOT / "mesa.py", *sorted((ROOT / "code").glob("*.py"))]
+    unrestricted = [
+        f"{path.name}:{number}"
+        for path in sources
+        for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1)
+        if re.search(r"\b(PIL)?Image\.open\(", line) and "formats=PILLOW_FORMATS" not in line
+    ]
+    assert unrestricted == []

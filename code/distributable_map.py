@@ -121,6 +121,7 @@ def _bake_basemaps(base_dir: Path, bounds, version: str, log) -> list[dict]:
     from concurrent.futures import ThreadPoolExecutor
     from PIL import Image
     from mesa_osm_tiles import OsmTileProxyManager
+    from mesa_shared import PILLOW_FORMATS
 
     minx, miny, maxx, maxy = bounds
     w, h = max(maxx - minx, 1e-4), max(maxy - miny, 1e-4)
@@ -151,7 +152,7 @@ def _bake_basemaps(base_dir: Path, bounds, version: str, log) -> list[dict]:
                 tiles = dict(pool.map(fetch, [(x, y) for y in ys for x in xs]))
             canvas = Image.new("RGB", (len(xs) * 256, len(ys) * 256), (233, 230, 223))
             for (x, y), data in tiles.items():
-                canvas.paste(Image.open(io.BytesIO(data)).convert("RGB"), ((x - xs[0]) * 256, (y - ys[0]) * 256))
+                canvas.paste(Image.open(io.BytesIO(data), formats=PILLOW_FORMATS).convert("RGB"), ((x - xs[0]) * 256, (y - ys[0]) * 256))
             buf = io.BytesIO()
             canvas.save(buf, "JPEG", quality=82, optimize=True)
             west, north = _tile_lonlat(xs[0], ys[0], z)
