@@ -1934,3 +1934,14 @@ The release notes and the Zenodo text now name the installer as the only Windows
 carry the new file. Still to do: a hands-on test, a macOS build from `20f45b8` (the image from
 `d980eec` lacks the What's new box and the first-start window fix), the files in Zenodo draft
 `24640428`, and the GitHub release. Nothing was reported to mesa-server or mesa_demodata.
+
+## 2026-11-29 (night) — macOS release build from a0a53b4
+
+Made again so that the first-start window carries the corrected sentence. Signed from `a0a53b4`,
+accepted by Apple with no issues (submission `54db8498-c5b9-4297-9a03-060fcb66a73c`), stapled and
+packed as `MESA_580_macos_2026_11_29.dmg`, 303 623 790 bytes, MD5
+`9991e99658ee159ac6f29307dd27dbaa`, which passes `zenodo_release.check_dmg`. It replaces the image
+from `d980eec`. Before submission the packaged binary showed the first-start window in an empty
+home without writing anything, ran the pipeline and the detailed report, and opened the main,
+comparison and atlas windows; the Process button was not clicked in this build. 232 tests passed,
+1 skipped, on the commit. Not tried on macOS 15 or by hand, and nothing is on Zenodo.
