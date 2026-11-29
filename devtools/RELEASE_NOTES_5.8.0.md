@@ -1,12 +1,12 @@
-MESA 5.8.0 adds a Windows installer, two new ways of handing on the results, and a round of security updates. **If you use an earlier version, please upgrade.**
+MESA 5.8.0, for Windows and macOS, adds a Windows installer, two new ways of handing on the results, and a round of security updates. **If you use an earlier version, please upgrade.**
 
 ### Where can I find it?
 
-- [Zenodo record](https://doi.org/10.5281/zenodo.24640428): `MESA-5.8.0-setup.exe` (Windows installer) and `MESA_580_win11_2026_11_29.zip` (the same program as an archive), both for Windows 11, 64-bit. The Windows programs are digitally signed.
+- [Zenodo record](https://doi.org/10.5281/zenodo.24640428): `MESA-5.8.0-setup.exe` (Windows installer) and `MESA_580_win11_2026_11_29.zip` (the same program as an archive), both for Windows 11, 64-bit, and a disk image (`.dmg`) for macOS 15 or newer on Apple Silicon. The macOS app is signed and notarised by Apple. The Windows programs are digitally signed.
 - [All versions, and the reference to cite](https://doi.org/10.5281/zenodo.10775727)
 - [MESA project wiki](https://github.com/ragnvald/mesa/wiki), with the full [changelog](https://github.com/ragnvald/mesa/wiki/Mesa-changelog-overview)
 
-This release is for Windows. For macOS, the newest build is 5.7.1.
+MESA is built for Windows and macOS. On a Mac it needs macOS 15 or newer, and we recommend macOS 27. We are sorry that there is no Linux edition.
 
 ### Demonstration data
 
@@ -50,7 +50,7 @@ MESA 5.8.0 closes security weaknesses in earlier versions, in the map windows an
 
 ## Upgrading
 
-Run the installer, or unzip the archive into a folder of its own and start `mesa.exe`. Your data folder is used as it is. MESA asks whether to continue with the existing data, since it was last used with another version: answer that you continue. Run Process with the QGIS stage ticked to get the web map, the ArcGIS export and the new 3D views, and the Lines stage if you want line results that match this version.
+On Windows, run the installer, or unzip the archive into a folder of its own and start `mesa.exe`. On macOS, open the disk image and drag MESA to the Applications folder, replacing the earlier version. Your data folder is used as it is. MESA asks whether to continue with the existing data, since it was last used with another version: answer that you continue. Run Process with the QGIS stage ticked to get the web map, the ArcGIS export and the new 3D views, and the Lines stage if you want line results that match this version.
 
 ## License
 

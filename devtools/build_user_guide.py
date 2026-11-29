@@ -101,16 +101,19 @@ def build_blocks():
          "Um projecto QGIS pronto a abrir em qgis/ para produção cartográfica",
          "Relatórios Word em output/reports/"]))
     add(P(
-        "If you use the packaged distribution, start with mesa.exe. If you are running from source, start with python mesa.py.",
-        "Se utilizar a distribuição empacotada, inicie com mesa.exe. Se estiver a executar a partir do código-fonte, inicie com python mesa.py."))
+        "If you use the packaged distribution, start mesa.exe on Windows, or MESA from the Applications folder on macOS. If you are running from source, start with python mesa.py.",
+        "Se utilizar a distribuição empacotada, inicie mesa.exe no Windows, ou o MESA a partir da pasta Applications no macOS. Se estiver a executar a partir do código-fonte, inicie com python mesa.py."))
     add(P(
         "MESA 5.8 is the current release line. The method continues to evolve, and ongoing method development will guide future tool development.",
         "MESA 5.8 é a linha de versão actual. O método continua a evoluir e o desenvolvimento contínuo do método orientará o desenvolvimento futuro da ferramenta."))
 
     add(H(2, "1.1 System requirements (minimum)", "1.1 Requisitos de sistema (mínimo)"))
     add(UL(
-        ["Windows 11", "16 GB RAM", "8 CPU cores"],
-        ["Windows 11", "16 GB de RAM", "8 núcleos de CPU"]))
+        ["Windows 11 (64-bit), or macOS 15 or newer on a Mac with Apple Silicon (macOS 27 recommended)", "16 GB RAM", "8 CPU cores"],
+        ["Windows 11 (64 bits), ou macOS 15 ou posterior num Mac com Apple Silicon (recomenda-se o macOS 27)", "16 GB de RAM", "8 núcleos de CPU"]))
+    add(P(
+        "MESA is built for Windows and macOS. We are sorry that there is no Linux edition.",
+        "O MESA é construído para Windows e macOS. Lamentamos que não exista uma versão para Linux."))
     add(P(
         "Together, the MESA method and tool support better pollution preparedness, response planning, and environmental management. By systematically assessing and mapping environmental sensitivities, stakeholders can make better-informed decisions, prioritize mitigation, and improve coordination across teams.",
         "Em conjunto, o método e a ferramenta MESA apoiam uma melhor preparação para episódios de poluição, planeamento de resposta e gestão ambiental. Ao avaliar e mapear sistematicamente as sensibilidades ambientais, as partes interessadas podem tomar decisões mais informadas, priorizar a mitigação e melhorar a coordenação entre equipas."))
@@ -130,13 +133,16 @@ def build_blocks():
     # =========================================================================
     add(H(1, "2. What's new in MESA 5.8", "2. Novidades no MESA 5.8"))
     add(P(
-        "MESA 5.8 adds a Windows installer, two new ways of handing on the results and a round of security updates. If you use an earlier version, upgrade.",
-        "O MESA 5.8 acrescenta um instalador para Windows, duas novas formas de entregar os resultados e um conjunto de actualizações de segurança. Se utiliza uma versão anterior, actualize."))
+        "MESA 5.8, for Windows and macOS, adds a Windows installer, two new ways of handing on the results and a round of security updates. If you use an earlier version, upgrade.",
+        "O MESA 5.8, para Windows e macOS, acrescenta um instalador para Windows, duas novas formas de entregar os resultados e um conjunto de actualizações de segurança. Se utiliza uma versão anterior, actualize."))
 
-    add(H(2, "2.1 Installing on Windows", "2.1 Instalação no Windows"))
+    add(H(2, "2.1 Installing on Windows and macOS", "2.1 Instalação no Windows e no macOS"))
     add(P(
         "MESA for Windows is now delivered as an installer, MESA-5.8.0-setup.exe, signed with the publisher's certificate. It installs for your own user account and needs no administrator rights, puts the program in %LocalAppData%\\Programs\\MESA, adds a Start menu shortcut and replaces an earlier version installed the same way. Your data folder is not touched, neither by an upgrade nor by uninstalling.",
         "O MESA para Windows passa a ser distribuído como um instalador, MESA-5.8.0-setup.exe, assinado com o certificado do editor. Instala para a sua própria conta de utilizador, sem direitos de administrador, coloca o programa em %LocalAppData%\\Programs\\MESA, acrescenta um atalho no menu Iniciar e substitui uma versão anterior instalada da mesma forma. A sua pasta de dados não é alterada, nem por uma actualização nem pela desinstalação."))
+    add(P(
+        "MESA for macOS comes as a disk image (.dmg) for Macs with Apple Silicon, signed and notarised by Apple. Open it and drag MESA to the Applications folder, replacing an earlier version. The first time you start it, MESA asks where to keep your data, as on Windows.",
+        "O MESA para macOS é distribuído como imagem de disco (.dmg) para Macs com Apple Silicon, assinado e certificado (notarised) pela Apple. Abra-a e arraste o MESA para a pasta Applications, substituindo uma versão anterior. Na primeira vez que o iniciar, o MESA pergunta onde guardar os seus dados, tal como no Windows."))
 
     add(H(2, "2.2 Security updates", "2.2 Actualizações de segurança"))
     add(P(
@@ -202,16 +208,16 @@ def build_blocks():
 
     add(H(2, "3.1 The MESA tool", "3.1 A ferramenta MESA"))
     add(P(
-        "MESA is operated from the desktop launcher. Use mesa.exe for the packaged distribution or python mesa.py when running from source. From the launcher you can import data, configure parameters, run processing, open interactive viewers, and export reports.",
-        "O MESA é operado a partir do iniciador do ambiente de trabalho. Utilize mesa.exe para a distribuição empacotada ou python mesa.py quando executar a partir do código-fonte. A partir do iniciador pode importar dados, configurar parâmetros, executar o processamento, abrir visualizadores interactivos e exportar relatórios."))
+        "MESA is operated from the desktop launcher. For the packaged distribution use mesa.exe on Windows or MESA.app on macOS, and python mesa.py when running from source. From the launcher you can import data, configure parameters, run processing, open interactive viewers, and export reports.",
+        "O MESA é operado a partir do iniciador do ambiente de trabalho. Na distribuição empacotada, utilize mesa.exe no Windows ou MESA.app no macOS, e python mesa.py quando executar a partir do código-fonte. A partir do iniciador pode importar dados, configurar parâmetros, executar o processamento, abrir visualizadores interactivos e exportar relatórios."))
 
     add(H(2, "3.2 Getting ready", "3.2 Preparação"))
     add(OL(
-        ["System: Windows 11, minimum 16 GB RAM, minimum 8 CPU cores, and optional QGIS for atlas authoring.",
-         "Program: run the latest MESA installer (packaged), or clone the repository (source). Keep the folder structure intact.",
+        ["System: Windows 11, or macOS 15 or newer on Apple Silicon (macOS 27 recommended), minimum 16 GB RAM, minimum 8 CPU cores, and optional QGIS for atlas authoring.",
+         "Program: on Windows, run the latest MESA installer; on macOS, open the disk image and drag MESA to Applications; or clone the repository (source). Keep the folder structure intact.",
          "Disk space: plan for several GB free space for GeoParquet, MBTiles, logs, reports, and temporary processing files."],
-        ["Sistema: Windows 11, mínimo 16 GB de RAM, mínimo 8 núcleos de CPU, e QGIS opcional para autoria do atlas.",
-         "Programa: execute o instalador mais recente do MESA (empacotado), ou clone o repositório (código-fonte). Mantenha a estrutura de pastas intacta.",
+        ["Sistema: Windows 11, ou macOS 15 ou posterior em Apple Silicon (recomenda-se o macOS 27), mínimo 16 GB de RAM, mínimo 8 núcleos de CPU, e QGIS opcional para autoria do atlas.",
+         "Programa: no Windows, execute o instalador mais recente do MESA; no macOS, abra a imagem de disco e arraste o MESA para Applications; ou clone o repositório (código-fonte). Mantenha a estrutura de pastas intacta.",
          "Espaço em disco: planeie vários GB de espaço livre para GeoParquet, MBTiles, registos, relatórios e ficheiros temporários de processamento."]))
 
     add(TBL(
@@ -986,8 +992,8 @@ def build_blocks():
     add(H(2, "11.2 Maps: window does not open / opens blank",
           "11.2 Mapas: a janela não abre ou abre em branco"))
     add(P(
-        "MESA's built-in map viewers use pywebview with WebView2 (Edge Chromium). WebView2 is not Google Chrome and does not depend on Chrome. Check Windows Settings → Apps → Installed apps for Microsoft Edge WebView2 Runtime. If missing, run Windows Update fully and reboot, or install the Evergreen WebView2 Runtime (or via 'winget install Microsoft.WebView2Runtime').",
-        "Os visualizadores de mapas embutidos do MESA usam pywebview com WebView2 (Edge Chromium). O WebView2 não é o Google Chrome e não depende dele. Verifique em Definições do Windows → Aplicações → Aplicações instaladas se Microsoft Edge WebView2 Runtime está presente. Se faltar, execute totalmente o Windows Update e reinicie, ou instale o WebView2 Runtime Evergreen (ou via 'winget install Microsoft.WebView2Runtime')."))
+        "MESA's built-in map viewers use pywebview. On macOS they use the system's WebKit, and there is nothing to install. On Windows they use WebView2 (Edge Chromium). WebView2 is not Google Chrome and does not depend on Chrome. Check Windows Settings → Apps → Installed apps for Microsoft Edge WebView2 Runtime. If missing, run Windows Update fully and reboot, or install the Evergreen WebView2 Runtime (or via 'winget install Microsoft.WebView2Runtime').",
+        "Os visualizadores de mapas embutidos do MESA usam pywebview. No macOS usam o WebKit do sistema, e não há nada a instalar. No Windows usam o WebView2 (Edge Chromium). O WebView2 não é o Google Chrome e não depende dele. Verifique em Definições do Windows → Aplicações → Aplicações instaladas se Microsoft Edge WebView2 Runtime está presente. Se faltar, execute totalmente o Windows Update e reinicie, ou instale o WebView2 Runtime Evergreen (ou via 'winget install Microsoft.WebView2Runtime')."))
     add(P(
         "If the map opens but shows no layers, the analysis map renders overlays from MBTiles under output/mbtiles/. If that folder is empty, run Workflows → Process with Area enabled and verify .mbtiles files exist.",
         "Se o mapa abrir mas não mostrar camadas, o mapa de análise usa MBTiles em output/mbtiles/. Se essa pasta estiver vazia, execute Fluxos de trabalho → Processar com Área activada e confirme que existem ficheiros .mbtiles."))
@@ -1025,8 +1031,8 @@ def build_blocks():
 
     add(H(2, "11.7 Still stuck?", "11.7 Ainda com problemas?"))
     add(P(
-        "When reporting a problem, include: Windows version (Home/Pro + build); whether you run packaged or from source; whether Microsoft Edge WebView2 Runtime is installed; whether output/mbtiles contains .mbtiles files; the newest lines from log.txt in the MESA folder.",
-        "Ao reportar um problema, inclua: versão do Windows (Home/Pro + build); se executa empacotado ou a partir do código-fonte; se o Microsoft Edge WebView2 Runtime está instalado; se output/mbtiles contém ficheiros .mbtiles; as linhas mais recentes de log.txt na pasta MESA."))
+        "When reporting a problem, include: operating system and version (Windows or macOS); whether you run packaged or from source; whether Microsoft Edge WebView2 Runtime is installed; whether output/mbtiles contains .mbtiles files; the newest lines from log.txt in the MESA folder.",
+        "Ao reportar um problema, inclua: sistema operativo e versão (Windows ou macOS); se executa empacotado ou a partir do código-fonte; se o Microsoft Edge WebView2 Runtime está instalado; se output/mbtiles contém ficheiros .mbtiles; as linhas mais recentes de log.txt na pasta MESA."))
 
     return blocks
 

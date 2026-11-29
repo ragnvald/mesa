@@ -4,8 +4,7 @@
 # Installs the validated 3.14 runtime set, then the PyInstaller build toolchain
 # and the setuptools/pkg_resources shims that frozen builds load at runtime.
 #
-# Unlike Windows, no Tk is bundled: this environment's Python has no _tkinter,
-# and MESA renders through PySide6 (QtAgg) + Agg. build_mac.py excludes tkinter.
+# Build with a uv-managed CPython, not Homebrew's: see devtools/MAC_BUILD.md.
 #
 # fiona is intentionally absent — pyogrio bundles GDAL and is what the build
 # --collect-all's. See requirements_py314.txt.

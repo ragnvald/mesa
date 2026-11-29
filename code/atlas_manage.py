@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Unified atlas manager: create/import tiles + edit metadata.
 
-PySide6 UI (migrated from ttkbootstrap).
+PySide6 UI.
 """
 
 from mesa_shared import PILLOW_FORMATS, find_base_dir, mesa_version_label
@@ -214,7 +214,7 @@ class AtlasManagerWindow(QMainWindow):
         self.gdf = gpd.GeoDataFrame()
         self.current_index = 0
 
-        # Plain instance attributes (replacing tk.StringVar)
+        # Plain instance attributes
         self._name_gis = ""
         self._title_user = ""
         self._description = ""
@@ -1517,8 +1517,7 @@ class AtlasManagerWindow(QMainWindow):
 def run(base_dir: str, master=None):
     """In-process entry point called by mesa.py via lazy import.
 
-    Note: with PySide6, in-process embedding from a Tk master is no longer
-    supported. This launches a standalone Qt window instead.
+    Opens a standalone Qt window; ``master`` is accepted and not used.
     """
     global BASE_DIR, _CFG, _CFG_PATH, _PARQUET_OVERRIDE
     BASE_DIR = find_base_dir(base_dir)

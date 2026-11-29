@@ -31,7 +31,7 @@ Use this document as the first stop before editing the `mesa` repository. Update
 ## 2. Repository layout (high level)
 | Path | Purpose |
 | --- | --- |
-| `mesa.py` | Tk/ttkbootstrap desktop that orchestrates all helper scripts and exposes Workflows/Status/Config/Manage MESA data/About tabs. |
+| `mesa.py` | PySide6 (Qt) desktop that orchestrates all helper scripts and exposes Workflows/Status/Config/Manage MESA data/About tabs. |
 | `code/` | Individual command-line utilities (imports, processing, atlas tools, etc.). Each should run standalone, via `mesa.py`, and when compiled. |
 | `input/` | Expected user-provided data (`asset`, `geocode`, `lines`, etc.). Never ship sample data here. |
 | `output/` | Runtime products (GeoParquet, MBTiles, PDF reports, logs). Preserve structure when adding new exporters. |
@@ -46,7 +46,7 @@ Use this document as the first stop before editing the `mesa` repository. Update
 3. To bootstrap both on Windows, run: `devtools\setup_venvs.bat`
 4. `requirements_py314.txt` is the canonical runtime/development set for both macOS and Windows (pyobjc is macOS-only via environment markers); the compile set pulls it in via `-r`.
 5. Launch the UI with development venv Python: `python mesa.py`.
-6. Keep ttkbootstrap as the primary UI framework; discuss before adding new GUI toolkits.
+6. Keep PySide6 (Qt) as the UI framework; discuss before adding new GUI toolkits.
 
 ## 4. UI conventions (current as of MESA 5)
 - **Header band**: intro text plus Exit button lives at the top. Text should clearly direct users to start in Workflows and monitor Status.
@@ -54,7 +54,7 @@ Use this document as the first stop before editing the `mesa` repository. Update
 - **Responsive layout**: Workflows grid supports 1–2 columns; sections like “Prepare data” and “Review & publish” display their actions in two sub-columns. Do nott hardcode pixel-perfect positions that would break this responsiveness.
 - **Tab order**: Workflows (default) → Status → Config → Manage MESA data → About. The Register tab is retired; keep UUID handling headless.
 - **Buttons**: prefer verb-first labels (“Import data”, “Run area processing”). Pair each button with a concise helper line.
-- **Styling**: stay within the current ttkbootstrap theme; introduce new bootstyles only if they harmonize with the palette.
+- **Styling**: stay within the shared stylesheets (`code/ui_style.py`, and `MESA_STYLESHEET` in `mesa.py`); add new styles only if they harmonize with the palette.
 
 ## 5. Data & configuration rules
 - Always resolve paths relative to `PROJECT_BASE`, never to the working directory.

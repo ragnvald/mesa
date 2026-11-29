@@ -2,6 +2,8 @@
 
 This repository contains the source for MESA, a desktop system for environmental sensitivity assessment, for Windows and macOS.
 
+MESA is built and released for both Windows and macOS from this one source tree. We are sorry that there is no Linux edition.
+
 For developers, the important point is that MESA is not one monolithic GIS application. It is a launcher plus a set of focused helper tools that all operate on the same project folder, the same `config.ini`, and the same shared outputs under `output/`.
 
 If you are looking for end-user packaging notes, see [code/README.md](code/README.md). This root README is the developer-facing overview.
@@ -71,7 +73,7 @@ That sequence is reflected directly in the launcher UI in [mesa.py](mesa.py).
 - [mesa.py](mesa.py)
 
 This is the hub application. It owns:
-- the main Tk/ttkbootstrap UI
+- the main PySide6 (Qt) UI
 - workflow buttons and tabs
 - helper launch orchestration
 - status summaries and activity logging
@@ -157,31 +159,40 @@ The helpers are loosely coupled through files, not through direct Python imports
 
 ## Development Setup
 
-The project is Windows-first.
+MESA is built for Windows and macOS. Development is Windows-first.
 
-Recommended setup:
+Recommended setup on Windows:
 
 1. Create the virtual environments with [setup_venvs.bat](devtools/setup_venvs.bat) (Python 3.14).
 2. Use `.venv` for normal development.
 3. Use `.venv_compile` for packaging work.
 4. Run the launcher with `python mesa.py`.
 
+Setup on macOS (Apple Silicon; macOS 15 or newer, macOS 27 recommended):
+
+1. Create the environment: `python3.14 -m venv .venv`.
+2. Install it: `.venv/bin/python -m pip install -r requirements_py314.txt`. A release is built from a separate environment, `.venv_compile`; see [devtools/MAC_BUILD.md](devtools/MAC_BUILD.md).
+3. Run the launcher with `.venv/bin/python mesa.py`, or double-click `run_mesa.command`.
+
 Important requirements files:
 - [requirements_py314.txt](requirements_py314.txt): runtime/development environment, Python 3.14 (macOS + Windows; pyobjc is macOS-only via markers)
-- [requirements_compile_win.txt](requirements_compile_win.txt): compile/build environment (runtime set + PyInstaller)
+- [requirements_compile_win.txt](requirements_compile_win.txt): Windows compile/build environment (runtime set + PyInstaller)
+- [requirements_compile_mac.txt](requirements_compile_mac.txt): macOS compile/build environment (runtime set + PyInstaller)
 
 ## Build Model
 
-Windows packaging is handled by:
+Windows packaging is described in [devtools/WIN_BUILD.md](devtools/WIN_BUILD.md) and handled by:
 
 - [compile_win_11.bat](devtools/compile_win_11.bat)
 - [build_all.py](devtools/build_all.py)
 
-Current packaging model:
+Current Windows packaging model:
 - `mesa.exe` is built as the main launcher
 - helper tools are built as separate executables
 - runtime resources are copied into the final distribution folder
 - build output is intended to work from an extracted folder, not from an installed service layout
+
+macOS packaging is described in [devtools/MAC_BUILD.md](devtools/MAC_BUILD.md) and handled by [build_mac.py](devtools/build_mac.py), which makes `mesa.app`, signs it and can pack it as a disk image. A release build is also notarised by Apple. Each build is made on its own system: the Windows build on Windows, the macOS build on a Mac.
 
 The local developer convention is to treat builds as full builds unless there is a specific reason to do otherwise.
 
@@ -189,12 +200,12 @@ The local developer convention is to treat builds as full builds unless there is
 
 When editing this codebase, the main constraints are:
 
-- The packaged `.exe` path is a first-class runtime, not an afterthought.
+- The packaged paths, `mesa.exe` on Windows and `mesa.app` on macOS, are first-class runtimes, not an afterthought.
 - Helpers must work both standalone and when launched through `mesa.py`.
 - User data in `output/` is project state and should be treated as user-owned.
 - Path resolution must stay project-relative.
 - Heavy imports in launcher-style tools hurt startup badly in frozen builds.
-- Tk-based helpers should run as separate GUI processes rather than being embedded inside the launcher process.
+- A helper runs either inside the launcher process (`INPROCESS_HELPERS` in `mesa.py`) or as a process of its own. An in-process helper must return its window from `run()`.
 
 If a change looks clean in source mode but breaks the packaged layout, it is not a good change.
 
@@ -233,9 +244,9 @@ Typical verification is manual and task-specific:
 
 For developers, MESA is best understood as:
 
-- a Tk desktop launcher
+- a PySide6 (Qt) desktop launcher
 - a set of task-specific helper applications
 - a shared GeoParquet/file-based project store
-- a Windows packaging pipeline that matters as much as source execution
+- packaging pipelines for Windows and macOS that matter as much as source execution
 
 If you preserve those four properties, your changes are likely aligned with how the system is intended to work.
