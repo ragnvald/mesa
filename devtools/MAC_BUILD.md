@@ -27,28 +27,39 @@ macOS adaptations that live entirely in `build_mac.py`:
 
 Build and run:
 
+Build from `.venv_compile`, made with a CPython that `uv` manages. `.venv` stays as it
+is, for development:
+
 ```bash
-.venv/bin/python3 devtools/build_mac.py --distpath dist_mac --clean
+uv python install 3.14.10
+~/.local/share/uv/python/cpython-3.14.10-macos-aarch64-none/bin/python3.14 -m venv .venv_compile
+.venv_compile/bin/python -m pip install -r requirements_compile_mac.txt
+.venv_compile/bin/python devtools/build_mac.py --distpath dist_mac --clean
 open dist_mac/mesa.app
 ```
 
-Requirements for a clean compile venv: `requirements_compile_mac.txt`
-(production should use a dedicated `.venv_compile`; the POC reused `.venv`).
+Give `venv` the full path, as above: with `.venv` active, `uv python find` returns that
+environment. An older `uv` does not list 3.14.10 (0.12.19 stops at 3.14.7).
+
 `build_mac.py` stops before it builds anything if the interpreter's packages differ
-from that file; bring it up to date with `pip install -r requirements_compile_mac.txt`.
+from `requirements_compile_mac.txt`; bring them up to date with
+`.venv_compile/bin/python -m pip install -r requirements_compile_mac.txt`.
 
 It also stops on a Python older than 3.14.10, and on the `PySide6` and `PySide6_Addons`
 packages, which MESA no longer uses (they carry Qt WebEngine). An environment set up
 before MESA 5.8 needs both steps:
 
 ```bash
-.venv/bin/python3 -m pip uninstall -y PySide6 PySide6_Addons PySide6_Essentials
-.venv/bin/python3 -m pip install -r requirements_compile_mac.txt
+.venv_compile/bin/python -m pip uninstall -y PySide6 PySide6_Addons PySide6_Essentials
+.venv_compile/bin/python -m pip install -r requirements_compile_mac.txt
 ```
 
 All three go: they share files, and removing only the unused two leaves Qt unable to load.
 
-The pinned wheels need macOS 14 or newer.
+MESA is open for use from macOS 15, which is what the bundle asks for (the Qt libraries), and
+macOS 27 is recommended. Nothing older than 27 has been tried. A build made with Homebrew's Python asks for the macOS
+version of the machine, so it is not used for releases. See learning.md "The interpreter sets
+the lowest macOS".
 
 ### Known Phase-1 limitation
 

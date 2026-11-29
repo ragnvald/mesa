@@ -4,7 +4,7 @@
 # Installs the validated 3.14 runtime set, then the PyInstaller build toolchain
 # and the setuptools/pkg_resources shims that frozen builds load at runtime.
 #
-# MESA renders through PySide6 (QtAgg) + Agg.
+# Build with a uv-managed CPython, not Homebrew's: see devtools/MAC_BUILD.md.
 #
 # fiona is intentionally absent — pyogrio bundles GDAL and is what the build
 # --collect-all's. See requirements_py314.txt.
