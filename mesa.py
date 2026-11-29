@@ -2023,6 +2023,13 @@ def _set_working_dir(path: str) -> None:
     gpkg_file = os.path.join(original_working_directory, "output", "mesa.gpkg")
 
 
+def _program_only_sentence() -> str:
+    """What the program is on this system, for the first-start window."""
+    if sys.platform == "darwin":
+        return "The MESA application is only the program: nothing you put inside it is read."
+    return "The folder with mesa.exe is only the program: nothing you put there is read."
+
+
 def _ask_for_new_workspace(ms) -> None:
     """First start: let the user decide where the data folder goes, before anything is written."""
     from PySide6.QtWidgets import QApplication, QDialogButtonBox
@@ -2037,8 +2044,7 @@ def _ask_for_new_workspace(ms) -> None:
     lay = QVBoxLayout(dlg)
     intro = QLabel(
         "MESA keeps a project's input data, results, reports and settings in a <b>data folder</b> "
-        "of its own, separate from the program. The folder with mesa.exe is only the program: "
-        "nothing you put there is read.<br><br>"
+        f"of its own, separate from the program. {_program_only_sentence()}<br><br>"
         "Choose where the data folder should be. You can open it or move it later under the "
         "Config tab.")
     intro.setWordWrap(True)
