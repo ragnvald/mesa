@@ -6530,7 +6530,9 @@ class MesaMainWindow(QMainWindow):
             "maps and reports.\n\n"
             "The system works with GeoParquet data and produces maps, atlases, and "
             "PDF/DOCX reports. All processing is done locally on your machine \u2014 "
-            "no data is uploaded to external services."
+            "no data is uploaded to external services.\n\n"
+            "MESA is built for Windows and macOS. We are sorry that there is no Linux "
+            "edition."
         )
         about_desc.setWordWrap(True)
         about_layout.addWidget(about_desc)

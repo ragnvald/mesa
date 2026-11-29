@@ -6,7 +6,7 @@ Skrivestil som i tidligere poster: flytende prosa, ingen overskrifter, punktlist
 
 ## Tittel
 
-> MESA 5.8.0: Mapping Environmentally Sensitive Assets (compiled Windows build)
+> MESA 5.8.0: Mapping Environmentally Sensitive Assets (compiled Windows and macOS builds)
 
 Tittelen **må** inneholde `5.8.0`. `github_release_from_zenodo.py` utleder GitHub-taggen fra den.
 
@@ -29,6 +29,9 @@ Skrives av `zenodo_release.py`.
 
 - `MESA-5.8.0-setup.exe` (Windows 11, 64-bit, installasjonsprogram, signert)
 - `MESA_580_win11_2026_11_29.zip` (det samme bygget som arkiv)
+- `MESA_580_macos_<dato>.dmg` (macOS, Apple Silicon, signert og notarisert)
+
+IKKE PUBLISER ENNÅ. Windows-filene under er bygget før rettelsene fra 2026-11-29 (sist `638677f`) og må lages på nytt. Mac-bildet fra `638677f` mangler lisensfilene og må også lages på nytt, fra samme commit som Windows. Mac-bygg laget på denne maskinen med Homebrews Python krever macOS 27; avklar minsteversjonen og før den inn i beskrivelsen. Tallene under gjelder de gamle Windows-filene. Når alt er bygget, tas begge systemene i samme kjøring: `zenodo_release.py 5.8.0 --zip ... --setup ... --dmg ...`, uten `--keep-previous`.
 
 `MESA_580_win11_2026_11_29.zip`: 1 005 584 691 byte, 5 619 filer, MD5 `a6826faf72d323bcc615487edf082185`. Bygget 2026-11-29 kl. 02:27 med `mesa_version = 5.8.0`, uten `secrets` og uten `log.txt`, med `LICENSE.txt` og `licenses/`. `mesa.exe` og de fem hjelperne er signert, og alle seks startet i den usette startprøven.
 
@@ -42,7 +45,7 @@ Ikke publisert ennå. Utkastet ligger klart som record-id `24640428` (DOI `10.52
 
 ## Beskrivelse (lim inn som den er)
 
-This record provides compiled builds of MESA 5.8.0 for Windows 11, as an installer and as a zip archive. MESA is a desktop workflow for preparing, processing and publishing spatial sensitivity analyses using the MESA method. The MESA 5 line replaces all earlier MESA versions. For macOS, the newest build is 5.7.1, published as the previous version of this record.
+This record provides compiled builds of MESA 5.8.0 for Windows and macOS: for Windows 11 as an installer and as a zip archive, and for Macs with Apple Silicon as a disk image. MESA is a desktop workflow for preparing, processing and publishing spatial sensitivity analyses using the MESA method. The MESA 5 line replaces all earlier MESA versions. We are sorry that there is no Linux edition.
 
 MESA 5.8.0 adds a Windows installer, signed like the program itself. It installs for your own user account without administrator rights, and a later version replaces the program while your data folder is left as it is.
 
@@ -56,7 +59,7 @@ MESA is delivered without project data. Nine demonstration projects are publishe
 
 MESA can optionally connect to an AI service to draft descriptions and report text. This is switched off by default, and nothing leaves the machine unless it is deliberately configured and enabled.
 
-MESA runs on Windows 11 and benefits from at least 16 GB of memory and 8 processor cores. Run the installer, or unzip the archive into a folder of its own and start mesa.exe; the file READ ME FIRST.txt in the program folder explains where your data is kept.
+MESA runs on Windows 11 and on Macs with Apple Silicon, and benefits from at least 16 GB of memory and 8 processor cores. On Windows, run the installer, or unzip the archive into a folder of its own and start mesa.exe; the file READ ME FIRST.txt in the program folder explains where your data is kept. On a Mac, open the disk image and drag MESA to the Applications folder; the app is signed and notarised by Apple. The first time MESA starts it asks where to keep your data.
 
 MESA is copyright 2023 to 2026 Ragnvald Larsen. It is free software under the GNU General Public License, version 3 or later, and comes with no warranty. The source code is at https://github.com/ragnvald/mesa, and the license texts of the libraries MESA is built with are included with the program.
 

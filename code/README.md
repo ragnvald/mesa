@@ -1,13 +1,20 @@
 # MESA Tool (compiled distribution)
 
 ## Overview
-The MESA (Mapping Environmentally Sensitive Assets) tool is a Windows desktop package built for assessing and mapping environmental sensitivity, particularly around marine pollution incidents and land-use planning. It bundles the full Python/Tkinter application plus helper executables (`mesa.exe`, `processing_setup.exe`, `processing_pipeline_run.exe`, etc.) so teams can evaluate coastal assets, ecosystems, and wildlife without installing Python or GIS drivers. Everything needed to score vulnerability, process geospatial datasets, and export reports lives inside one extracted folder.
+The MESA (Mapping Environmentally Sensitive Assets) tool is a desktop program for Windows and macOS, built for assessing and mapping environmental sensitivity, particularly around marine pollution incidents and land-use planning. The packaged program bundles the full Python application and its libraries, so teams can evaluate coastal assets, ecosystems, and wildlife without installing Python or GIS drivers.
+
+We are sorry that there is no Linux edition.
+
+- **Windows 11:** an installer, or a zip archive with `mesa.exe` and its helper programs.
+- **macOS 15 or newer (Apple Silicon), macOS 27 recommended:** a disk image with `MESA.app`, signed and notarised.
+
+The sections below that name `.exe` files describe the Windows build.
 
 ## Highlights
 - Environmental sensitivity assessment: systematic scoring of assets against importance and sensitivity indices.
 - Mapping capability: minimaps, atlases, and Word reports (`.docx`) support sharing and review.
 - User-friendly GUI: a Qt (PySide6) interface keeps workflows accessible to non-technical staff.
-- Compiled executable delivery: PyInstaller produces ready-to-run `.exe` files for Windows 11/10 (~1.7 GB / 0.7 GB).
+- Compiled executable delivery: PyInstaller produces ready-to-run programs: `.exe` files for Windows 11 and an application bundle for macOS.
 - Customizable framework: configuration and outputs are stored alongside the app so projects can be adapted to new regions.
 
 ## Why executables?
@@ -16,7 +23,12 @@ The MESA (Mapping Environmentally Sensitive Assets) tool is a Windows desktop pa
 - **Built-in GIS stack** - GDAL, GeoPandas, PyProj, PyArrow, and Qt are already embedded, which explains the footprint (~1.7 GB on Windows 11, ~0.7 GB on Windows 10).
 - **Automatic folder preparation** - At startup the executables ensure `input/geocode`, `input/lines`, `output`, and `qgis` exist so data ingestion is predictable.
 
-## Getting started with the packaged build
+## Getting started on macOS
+1. Download the latest public release from Zenodo: https://zenodo.org/communities/mesatool/
+2. Open the disk image (`.dmg`) and drag MESA to the Applications folder.
+3. Start MESA. The first time, it asks where to keep your data and proposes a folder called MESA in your Documents.
+
+## Getting started on Windows
 1. Download the latest public release from Zenodo: https://zenodo.org/communities/mesatool/
 2. Extract the ZIP to a writable location (for example `C:\MESA`). Keep the folder structure intact.
 3. Launch `mesa.exe`. The home screen confirms which folders are detected, shows log activity, and provides buttons that open each helper `.exe`.

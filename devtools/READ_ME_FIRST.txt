@@ -1,6 +1,9 @@
 MESA
 ====
 
+This is the Windows build of MESA. MESA is also built for macOS, and both are published on
+Zenodo. We are sorry that there is no Linux edition.
+
 Start MESA from the Start menu if you used the installer, or by double-clicking mesa.exe if
 you unzipped the archive.
 

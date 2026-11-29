@@ -1540,3 +1540,9 @@ This guidance was folded into the wiki **Data** page (`mesa.wiki/Data.md`) on 20
 - Rule: before stating which macOS a build runs on, read `minos` from every Mach-O in the bundle (`otool -l`); the highest one is the requirement.
 - Why: the pinned wheels allow macOS 14, and the documentation said so. The 5.8.0 build made with Homebrew's Python has 61 files with `minos` 27.0, among them `libssl`, `libcrypto`, `libsqlite3` and the `_socket` and `_hashlib` modules, because Homebrew's bottles are built for the system they are poured on. The published 5.7.1 image has 60 files at 26.0. Neither has been tried on an older macOS.
 - How to apply: build a release from `.venv_compile` with a `uv`-managed CPython (devtools/MAC_BUILD.md), and check the bundle before writing a requirement into the release texts. Done the same day: a test build with uv's CPython 3.14.10 has `minos` 15.0 at the highest (27 PySide6 and shiboken files), ran the pipeline and the detailed report with basemaps, and opened its windows. Decided by the user: MESA is open for use from macOS 15, and macOS 27 is recommended. Nothing older than 27 has been tried.
+
+## The user guide takes its figures from the local wiki (2026-11-29)
+
+- Rule: pull `mesa.wiki` before running `build_user_guide.py`, and compare the figures with the committed documents afterwards.
+- Why: rebuilding on the Mac, whose wiki copy was from June, dropped one figure with only a "Figure missing" line in the document and would have replaced twenty screenshots with older ones. The build ended with exit 0. This time the figures were taken from the committed .docx files, and the text alone changed.
+- How to apply: after a rebuild, the set of files under `word/media/` should differ from the committed one only where a screenshot was meant to change.
