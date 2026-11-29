@@ -22,9 +22,8 @@ macOS adaptations that live entirely in `build_mac.py`:
 - `--icon system_resources/mesa.icns` (generated from `icon.png`; the Windows
   `mesa.ico` is untouched).
 - `--windowed` yields a real `.app` bundle; no Windows "flatten to FINAL_DIST".
-- Tk is excluded — this environment's Python has no `_tkinter`, and MESA
-  renders through PySide6 (QtAgg) + Agg. The `matplotlib.backends.backend_tkagg`
-  hidden import and Tcl/Tk data bundling from the Windows build are dropped.
+- MESA renders through PySide6 (QtAgg) + Agg; `build_mac.py` leaves out what it
+  does not use.
 
 Build and run:
 

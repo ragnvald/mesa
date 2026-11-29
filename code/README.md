@@ -6,14 +6,14 @@ The MESA (Mapping Environmentally Sensitive Assets) tool is a Windows desktop pa
 ## Highlights
 - Environmental sensitivity assessment: systematic scoring of assets against importance and sensitivity indices.
 - Mapping capability: minimaps, atlases, and Word reports (`.docx`) support sharing and review.
-- User-friendly GUI: ttkbootstrap-styled interfaces keep workflows accessible to non-technical staff.
+- User-friendly GUI: a Qt (PySide6) interface keeps workflows accessible to non-technical staff.
 - Compiled executable delivery: PyInstaller produces ready-to-run `.exe` files for Windows 11/10 (~1.7 GB / 0.7 GB).
 - Customizable framework: configuration and outputs are stored alongside the app so projects can be adapted to new regions.
 
 ## Why executables?
 - **Self-contained delivery** - The archive ships with `input/`, `output/`, `qgis/`, `system_resources/`, logs, and `config.ini` so every helper finds the same data.
 - **Consistent launch story** - Double-click `mesa.exe` for the dashboard or open any helper `.exe` in `tools/` for a focused workflow.
-- **Built-in GIS stack** - GDAL, GeoPandas, PyProj, PyArrow, and ttkbootstrap are already embedded, which explains the footprint (~1.7 GB on Windows 11, ~0.7 GB on Windows 10).
+- **Built-in GIS stack** - GDAL, GeoPandas, PyProj, PyArrow, and Qt are already embedded, which explains the footprint (~1.7 GB on Windows 11, ~0.7 GB on Windows 10).
 - **Automatic folder preparation** - At startup the executables ensure `input/geocode`, `input/lines`, `output`, and `qgis` exist so data ingestion is predictable.
 
 ## Getting started with the packaged build

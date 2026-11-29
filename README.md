@@ -71,7 +71,7 @@ That sequence is reflected directly in the launcher UI in [mesa.py](mesa.py).
 - [mesa.py](mesa.py)
 
 This is the hub application. It owns:
-- the main Tk/ttkbootstrap UI
+- the main PySide6 (Qt) UI
 - workflow buttons and tabs
 - helper launch orchestration
 - status summaries and activity logging
@@ -194,7 +194,7 @@ When editing this codebase, the main constraints are:
 - User data in `output/` is project state and should be treated as user-owned.
 - Path resolution must stay project-relative.
 - Heavy imports in launcher-style tools hurt startup badly in frozen builds.
-- Tk-based helpers should run as separate GUI processes rather than being embedded inside the launcher process.
+- A helper runs either inside the launcher process (`INPROCESS_HELPERS` in `mesa.py`) or as a process of its own. An in-process helper must return its window from `run()`.
 
 If a change looks clean in source mode but breaks the packaged layout, it is not a good change.
 
@@ -233,7 +233,7 @@ Typical verification is manual and task-specific:
 
 For developers, MESA is best understood as:
 
-- a Tk desktop launcher
+- a PySide6 (Qt) desktop launcher
 - a set of task-specific helper applications
 - a shared GeoParquet/file-based project store
 - a Windows packaging pipeline that matters as much as source execution

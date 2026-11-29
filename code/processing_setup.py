@@ -2,7 +2,7 @@
 from __future__ import annotations
 # MESA – Processing setup (Sensitivity)
 # Persistence: GeoParquet + JSON only (GPKG removed)
-# PySide6 UI (migrated from ttkbootstrap).
+# PySide6 UI.
 
 import os
 import sys

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Unified asset manager: import assets + edit asset-group metadata.
 
-PySide6 UI (migrated from ttkbootstrap).
+PySide6 UI.
 """
 
 from mesa_shared import find_base_dir
@@ -1582,8 +1582,7 @@ class AssetManagerWindow(QMainWindow):
 def run(base_dir: str, master=None):
     """In-process entry point called by mesa.py via lazy import.
 
-    Note: with PySide6, in-process embedding from a Tk master is no longer
-    supported. This launches a standalone Qt window instead.
+    Opens a standalone Qt window; ``master`` is accepted and not used.
     """
     global BASE_DIR, _CFG, _CFG_PATH, _PARQUET_OVERRIDE
     BASE_DIR = find_base_dir(base_dir)

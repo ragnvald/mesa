@@ -190,8 +190,7 @@ def resolve_icon() -> Path | None:
     return icns if icns.is_file() else None
 
 
-# Full GIS/UI collect set. tkagg / tcltk are intentionally omitted: this repo's
-# macOS Python has no _tkinter, and MESA renders through PySide6 (QtAgg) + Agg.
+# Full GIS/UI collect set. MESA renders through PySide6 (QtAgg) + Agg.
 COLLECTS = [
     "--collect-data", "pandas",
     "--collect-data", "pyarrow",
@@ -224,7 +223,7 @@ BASE_EXCLUDES = [
     "--exclude-module", "psycopg2",
     "--exclude-module", "tkinterweb",
     "--exclude-module", "influxdb_client",
-    # macOS Python here has no Tk; keep it out of the graph entirely.
+    # MESA does not use Tk; keep it out of the build whatever the interpreter carries.
     "--exclude-module", "tkinter",
     "--exclude-module", "_tkinter",
 ]
@@ -243,7 +242,7 @@ PKG_RESOURCES_HIDDEN_IMPORTS = [
 ]
 
 # Helpers that run in-process inside the frozen main app (mirror of
-# build_all.py MESA_INPROCESS_HIDDEN_IMPORTS, minus the Tk matplotlib backend).
+# build_all.py MESA_INPROCESS_HIDDEN_IMPORTS).
 MESA_INPROCESS_HIDDEN_IMPORTS = [
     "--hidden-import", "geocode_manage",
     "--hidden-import", "asset_manage",

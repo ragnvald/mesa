@@ -83,7 +83,7 @@ warnings.filterwarnings(
 )
 
 # =====================================================================
-# Imports  (PySide6 replaces tkinter/ttkbootstrap)
+# Imports
 # =====================================================================
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QTabWidget,
@@ -2227,7 +2227,7 @@ if __name__ == "__main__":
 
 
 # =====================================================================
-# QSS Stylesheet  (replaces ttkbootstrap theme)
+# QSS Stylesheet
 # =====================================================================
 MESA_STYLESHEET = """
 /* =============================================================
