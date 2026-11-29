@@ -50,6 +50,14 @@ If the data folder was last used with another version, MESA asks whether to cont
 that data or to start with an empty project. In the second case the old folder is renamed
 and kept; nothing is deleted.
 
+License
+-------
+MESA. Copyright (C) 2023-2026 Ragnvald Larsen.
+MESA is free software under the GNU General Public License, version 3 or later, and comes
+with no warranty. The license is in LICENSE.txt in this folder, and the source code is at
+https://github.com/ragnvald/mesa. MESA is built with libraries that have licenses of their
+own; their texts are in the licenses folder.
+
 More help
 ---------
 Wiki:        https://github.com/ragnvald/mesa/wiki

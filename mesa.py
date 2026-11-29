@@ -139,6 +139,16 @@ def _get_project_base() -> str:
 PROJECT_BASE = _get_project_base()
 RESOURCE_BASE = getattr(sys, "_MEIPASS", PROJECT_BASE)
 
+
+def _program_file(*names: str) -> Path | None:
+    """A file or folder that comes with the program, never one from the data folder."""
+    bases = [RESOURCE_BASE, os.path.dirname(os.path.abspath(__file__))]
+    if getattr(sys, "frozen", False):
+        bases.insert(0, os.path.dirname(os.path.abspath(sys.executable)))
+    return next((Path(base) / name for base in bases for name in names
+                 if (Path(base) / name).exists()), None)
+
+
 # Qt application reference (assigned when UI initializes)
 app = None
 main_window = None
@@ -6521,6 +6531,19 @@ class MesaMainWindow(QMainWindow):
         about_desc.setWordWrap(True)
         about_layout.addWidget(about_desc)
 
+        _ensure_code_dir_on_syspath()
+        import mesa_constants as mc
+        license_text = QLabel(f"{mc.COPYRIGHT_LINE}\n{mc.LICENSE_SHORT}")
+        license_text.setWordWrap(True)
+        about_layout.addSpacing(8)
+        about_layout.addWidget(license_text)
+        license_row = QHBoxLayout()
+        license_btn = QPushButton("License…")
+        license_btn.clicked.connect(self._open_license_dialog)
+        license_row.addWidget(license_btn)
+        license_row.addStretch()
+        about_layout.addLayout(license_row)
+
         about_layout.addStretch()
         left_col.addWidget(about_group, stretch=1)
 
@@ -6566,6 +6589,12 @@ class MesaMainWindow(QMainWindow):
         linkedin_row.addStretch()
         links_layout.addLayout(linkedin_row)
 
+        source_row = QHBoxLayout()
+        source_row.addWidget(QLabel("Source code"))
+        source_row.addWidget(_InfoCircleLabel(mc.SOURCE_URL))
+        source_row.addStretch()
+        links_layout.addLayout(source_row)
+
         links_layout.addSpacing(8)
         credits_row = QHBoxLayout()
         credits_btn = QPushButton("Credits…")
@@ -6600,6 +6629,50 @@ class MesaMainWindow(QMainWindow):
         except Exception:
             txt = "Unable to read system profile."
         self._system_text.setPlainText(txt)
+
+    def _license_dialog(self) -> QDialog:
+        """MESA's notice, the license text and the way to the texts of what it is built with."""
+        _ensure_code_dir_on_syspath()
+        import mesa_constants as mc
+        dlg = QDialog(self)
+        dlg.setWindowTitle("MESA license")
+        dlg.setModal(True)
+        dlg.resize(760, 580)
+
+        v = QVBoxLayout(dlg)
+        v.setContentsMargins(16, 14, 16, 12)
+        v.setSpacing(10)
+        notice = QLabel(f"MESA. {mc.COPYRIGHT_LINE}\n\n{mc.LICENSE_NOTICE}")
+        notice.setWordWrap(True)
+        v.addWidget(notice)
+
+        license_file = _program_file("LICENSE.txt", "LICENSE")
+        body = QPlainTextEdit()
+        body.setReadOnly(True)
+        body.setLineWrapMode(QPlainTextEdit.NoWrap)
+        try:
+            body.setPlainText(license_file.read_text(encoding="utf-8"))
+        except (AttributeError, OSError):
+            body.setPlainText("The license text is at https://www.gnu.org/licenses/gpl-3.0.txt")
+        v.addWidget(body, stretch=1)
+
+        buttons = QHBoxLayout()
+        third_party = _program_file("licenses")
+        if third_party is not None:
+            others = QPushButton("Licenses of included libraries")
+            others.clicked.connect(
+                lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(third_party))))
+            buttons.addWidget(others)
+        buttons.addStretch()
+        close_btn = QPushButton("Close")
+        close_btn.setDefault(True)
+        close_btn.clicked.connect(dlg.accept)
+        buttons.addWidget(close_btn)
+        v.addLayout(buttons)
+        return dlg
+
+    def _open_license_dialog(self) -> None:
+        self._license_dialog().exec()
 
     def _open_credits_dialog(self) -> None:
         dlg = QDialog(self)
@@ -6667,8 +6740,8 @@ class MesaMainWindow(QMainWindow):
         v.addWidget(table, stretch=1)
 
         footnote = QLabel(
-            "License labels above are common short-form identifiers; the canonical "
-            "license text ships with each project."
+            "License labels above are common short-form identifiers. The texts come with "
+            "MESA: see License on the About tab."
         )
         footnote.setWordWrap(True)
         footnote.setStyleSheet("color: #6b5d44; font-size: 10px;")

@@ -123,6 +123,8 @@ def check_zip(path: Path, version: str) -> tuple[int, str]:
             raise Stop(f"The zip is version {m.group(1) if m else 'unknown'}, not {version}.")
         if not any(n.lower().endswith("/mesa.exe") for n in names):
             raise Stop("The zip has no mesa.exe.")
+        if "mesa/license.txt" not in lowered:
+            raise Stop("The zip has no mesa/LICENSE.txt: MESA is not published without its license.")
     return path.stat().st_size, _md5(path)
 
 

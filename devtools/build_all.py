@@ -944,6 +944,11 @@ def copy_resources() -> None:
     # The one text file beside mesa.exe: what this folder is, and where the data goes.
     shutil.copy2(DEVTOOLS_DIR / "READ_ME_FIRST.txt", FINAL_DIST / READ_ME_NAME)
 
+    # MESA's license beside the program, and the license texts of what it is built with.
+    shutil.copy2(PROJECT_ROOT / "LICENSE", FINAL_DIST / "LICENSE.txt")
+    import third_party_licenses
+    third_party_licenses.collect(FINAL_DIST / "licenses", log=log)
+
     # NOTE: Intentionally do NOT copy secrets/ into distributions.
 
 
@@ -957,6 +962,9 @@ def verify_distribution() -> None:
             problems.append(f"{name} must not be beside mesa.exe")
     if not (FINAL_DIST / READ_ME_NAME).is_file():
         problems.append(f"{READ_ME_NAME} is missing")
+    for name in ("LICENSE.txt", "licenses/README.txt"):
+        if not (FINAL_DIST / name).is_file():
+            problems.append(f"{name} is missing")
     for q in FINAL_DIST.glob("*"):
         if q.is_file() and q.suffix.lower() in (".parquet", ".mbtiles", ".gpkg", ".xlsx"):
             problems.append(f"{q.name} beside mesa.exe looks like project data")
