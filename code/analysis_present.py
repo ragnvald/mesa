@@ -1881,7 +1881,7 @@ class ComparisonWindow(QMainWindow):
 # --------------------------------------------------------------------------- #
 
 
-def run(base_dir: str, master=None) -> None:
+def run(base_dir: str, master=None) -> Optional["QMainWindow"]:
     """In-process entry point called by mesa.py via lazy import."""
     return main(argv=["--original_working_directory", str(base_dir)], master=master)
 
@@ -1896,7 +1896,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main(argv: Optional[List[str]] = None, master=None) -> None:
+def main(argv: Optional[List[str]] = None, master=None) -> Optional["QMainWindow"]:
     args = parse_args(argv)
     base_dir = resolve_base_dir(args.owd)
     cfg = read_config(base_dir)
@@ -1951,6 +1951,8 @@ def main(argv: Optional[List[str]] = None, master=None) -> None:
 
     if own_app:
         sys.exit(app.exec())
+    # The launcher must hold this: an unreferenced top-level window is destroyed.
+    return window
 
 
 if __name__ == "__main__":

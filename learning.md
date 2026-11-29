@@ -1496,3 +1496,9 @@ This guidance was folded into the wiki **Data** page (`mesa.wiki/Data.md`) on 20
 - Rule: Read config.ini with `inline_comment_prefixes=(";",)` wherever a colour is read.
 - Why: `distributable_map._read_classes` allowed "#" too, so `category_colour = #bd0026` read as empty and the web map always used the default colours. The template's colours equal the defaults, so nothing looked wrong; a test with another colour showed it. `mesa_shared.read_config` has the same setting and returns the colours as empty.
 - How to apply: Take colours through `distributable_map._read_classes`, or open config.ini with ";" only.
+
+## An in-process helper returns its window (2026-11-29)
+
+- Rule: a helper in `INPROCESS_HELPERS` must return its top-level window from `run()`. The launcher keeps the reference; a PySide6 window with no parent and no reference is destroyed when the function returns.
+- Why: `analysis_present.main()` ended with `window.show()` and returned nothing, so "Compare study areas" closed the viewer as soon as it was built. The log said "Comparison viewer initialised" and no error was raised. The code had been that way since the move to PySide6 in April 2026. As a script it worked, because `app.exec()` runs while the local variable is alive.
+- How to apply: when adding or rewriting a helper, end `run()` with the window, and test it through the launcher or by collecting garbage after `run()` (`tests/test_comparison_window.py`). A log line saying a window was initialised does not show that it is on screen.
