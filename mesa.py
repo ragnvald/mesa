@@ -951,6 +951,8 @@ def _classify_output_file(file_path: Path, output_dir: Path):
     top = parts[0] if parts else ""
     if top == "cache":
         return None
+    if top.startswith("arcgis"):
+        return None   # a second copy of the results; stage 7 writes it again
     if top == "mbtiles":
         return "tiles"
     if top == "reports":

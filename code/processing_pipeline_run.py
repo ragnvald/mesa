@@ -686,7 +686,7 @@ def run_qgis_process(
     log_fn: Callable[[str], None],
     progress_fn: Callable[[float], None],
 ) -> None:
-    """Build qgis/mesa_results.qgz independently of raster tile production."""
+    """Build the QGIS project, the ArcGIS export and the web map, without raster tiles."""
     del cfg  # Signature matches the other pipeline stages.
     progress_fn(0.0)
     _log_line(base_dir, log_fn, "QGIS PROJECT PROCESS START")
@@ -701,8 +701,15 @@ def run_qgis_process(
     if result is None:
         raise RuntimeError("QGIS results project could not be generated; see the preceding QGIS log message")
 
-    # The web map for communicators is a by-product: its failure is logged, not fatal.
-    progress_fn(70.0)
+    # The ArcGIS files and the web map are by-products: a failure is logged, not fatal.
+    progress_fn(40.0)
+    try:
+        from arcgis_export import build_arcgis_export
+        build_arcgis_export(base_dir, log=lambda message: _log_line(base_dir, log_fn, message))
+    except Exception as exc:
+        _log_line(base_dir, log_fn, f"[ArcGIS] Not written: {exc}")
+
+    progress_fn(80.0)
     try:
         from distributable_map import build_distributable_map
         build_distributable_map(base_dir, log=lambda message: _log_line(base_dir, log_fn, message))
@@ -2594,7 +2601,7 @@ class ProcessRunnerWindow(QMainWindow):
         self._cb_tiles     = _mk_sub(stage_col, "6. Tiles processing (MBTiles)", tiles_default, avail=avail_tiles)
         if not tiles_flat_exists:
             self._cb_tiles.setToolTip("Run Flatten (or full data) first")
-        self._cb_qgis      = _mk_sub(stage_col, "7. QGIS project and web map",
+        self._cb_qgis      = _mk_sub(stage_col, "7. QGIS, ArcGIS and web map",
                                      qgis_default, avail=avail_qgis)
         if not tiles_flat_exists:
             self._cb_qgis.setToolTip("Run Flatten (or full data) first")
@@ -3238,7 +3245,7 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--no-classification", action="store_true", help="Skip Classification (segmv -> tbl_seg_mv). Runs by default when configured.")
     p.add_argument("--no-tiles", action="store_true", help="Do not run raster tiles (MBTiles) after data processing")
-    p.add_argument("--no-qgis", action="store_true", help="Do not generate qgis/mesa_results.qgz")
+    p.add_argument("--no-qgis", action="store_true", help="Do not generate qgis/mesa_results.qgz, output/arcgis or the web map")
     p.add_argument("--no-lines", action="store_true", help="Do not run lines processing")
     p.add_argument("--no-analysis", action="store_true", help="Do not run analysis processing")
 

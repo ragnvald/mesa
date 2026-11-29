@@ -77,7 +77,7 @@ def test_advanced_ui_has_enabled_qgis_checkbox_for_existing_tbl_flat(tmp_path: P
     window = pipeline.ProcessRunnerWindow(tmp_path, configparser.ConfigParser())
     try:
         # Numbered 7 since the Backfill stage was removed and the list closed up.
-        assert window._cb_qgis.text().strip() == "7. QGIS project and web map"
+        assert window._cb_qgis.text().strip() == "7. QGIS, ArcGIS and web map"
         assert window._cb_qgis.isEnabled()
         assert window._cb_qgis.isChecked()
         assert window._cb_qgis in window.findChildren(type(window._cb_qgis))

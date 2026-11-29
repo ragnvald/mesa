@@ -662,6 +662,21 @@ def _landscape_max_height(span: float, cell_width: float | None = None) -> float
     return max(_LANDSCAPE_MIN_HEIGHT_M, min(_LANDSCAPE_MAX_HEIGHT_M, height))
 
 
+def _group_landscape(group: str, extent: tuple[float, float, float, float], latitude: float,
+                     stats: dict) -> tuple[float, float | None]:
+    """A group's tallest column and the cell area past which a cell lies low.
+
+    Shared with arcgis_export, so the two sets of 3D views have the same heights.
+    """
+    span = max(extent[2] - extent[0], extent[3] - extent[1])
+    cell_width = _grid_cell_width_m(_grid_family(group), group, latitude)
+    if cell_width is None:
+        cell_width = _counted_cell_width_m(extent, stats.get("cells"))
+    median_area = stats.get("median_area")
+    area_threshold = median_area * _OUTSIZED_CELL_AREA_MULTIPLE if median_area else None
+    return _landscape_max_height(span, cell_width), area_threshold
+
+
 def _add_flyby_animation(view: ET.Element, center_x: float, center_y: float,
                          span: float, max_height: float) -> None:
     """Add an approach followed by one complete, comfortably distant orbit."""
@@ -878,14 +893,8 @@ def build_results_project(base_dir: str | Path,
                 base_layer_ids = [osm.findtext("id")] if osm is not None and osm.findtext("id") else []
                 for family, group in selected_3d:
                     maximum = asset_maxima[group]
-                    stats = group_stats.get(group) or {}
-                    cell_width = _grid_cell_width_m(family, group, latitude)
-                    if cell_width is None:
-                        cell_width = _counted_cell_width_m(scene_extent, stats.get("cells"))
-                    max_height = _landscape_max_height(span, cell_width)
-                    median_area = stats.get("median_area")
-                    area_threshold = (median_area * _OUTSIZED_CELL_AREA_MULTIPLE
-                                      if median_area else None)
+                    max_height, area_threshold = _group_landscape(
+                        group, scene_extent, latitude, group_stats.get(group) or {})
                     overlap_expression = (
                         f'coalesce(\"{_ASSET_COUNT_ATTR}\", 0) / {maximum} * {max_height:.6f}'
                     )
