@@ -91,7 +91,7 @@ from PySide6.QtWidgets import (
     QLabel, QPushButton, QPlainTextEdit, QTableWidget,
     QTableWidgetItem, QScrollArea, QFrame, QSizePolicy,
     QMessageBox, QFileDialog, QHeaderView, QSpinBox, QDoubleSpinBox, QComboBox, QLineEdit,
-    QDialog,
+    QDialog, QTextBrowser,
 )
 from PySide6.QtGui import QPixmap, QIcon, QFont, QFontMetrics, QColor, QDesktopServices
 from PySide6.QtCore import Qt, QTimer, QUrl, QObject, Signal
@@ -2430,6 +2430,11 @@ QPlainTextEdit, QTextEdit {
 }
 QPlainTextEdit:focus, QTextEdit:focus {
     border-color: #b99763;
+}
+/* Running text, not code: the editors' monospace font does not suit it. */
+QTextBrowser#WhatsNew {
+    font-family: "Segoe UI", "Inter", "Helvetica Neue", sans-serif;
+    font-size: 11px;
 }
 
 /* ---- Tables ---- */
@@ -6569,7 +6574,10 @@ class MesaMainWindow(QMainWindow):
         workflow_layout.addStretch()
         left_col.addWidget(workflow_group, stretch=1)
 
-        layout.addLayout(left_col, stretch=1)
+        layout.addLayout(left_col, stretch=4)
+
+        # Middle column
+        layout.addWidget(self._whats_new_group(), stretch=3)
 
         # Right column
         right_col = QVBoxLayout()
@@ -6619,7 +6627,7 @@ class MesaMainWindow(QMainWindow):
         system_layout.addWidget(self._system_text)
         right_col.addWidget(system_group, stretch=1)
 
-        layout.addLayout(right_col, stretch=1)
+        layout.addLayout(right_col, stretch=4)
 
         self._tabs.addTab(self._scrolling(tab), "About")
 
@@ -6633,6 +6641,24 @@ class MesaMainWindow(QMainWindow):
         except Exception:
             txt = "Unable to read system profile."
         self._system_text.setPlainText(txt)
+
+    def _whats_new_group(self) -> QGroupBox:
+        """What changed in each version, read from the file that comes with the program."""
+        group = QGroupBox("What's new")
+        layout = QVBoxLayout(group)
+        view = QTextBrowser()
+        view.setObjectName("WhatsNew")
+        view.setOpenExternalLinks(True)
+        view.document().setIndentWidth(14)  # Qt's 40 px per list level wastes a narrow column
+        notes = _program_file("system_resources/whats_new.md")
+        try:
+            view.setMarkdown(notes.read_text(encoding="utf-8"))
+        except (AttributeError, OSError):
+            view.setMarkdown(
+                "[Changes in each version]"
+                "(https://github.com/ragnvald/mesa/wiki/Mesa-changelog-overview)")
+        layout.addWidget(view)
+        return group
 
     def _license_dialog(self) -> QDialog:
         """MESA's notice, the license text and the way to the texts of what it is built with."""
