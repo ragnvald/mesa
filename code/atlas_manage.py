@@ -4,8 +4,9 @@
 PySide6 UI (migrated from ttkbootstrap).
 """
 
-from mesa_shared import PILLOW_FORMATS, find_base_dir
+from mesa_shared import PILLOW_FORMATS, find_base_dir, mesa_version_label
 from mesa_constants import TABLE_ATLAS, TABLE_ASSET_GROUP, TABLE_FLAT
+from mesa_osm_tiles import build_osm_user_agent
 
 import argparse
 import configparser
@@ -235,7 +236,7 @@ class AtlasManagerWindow(QMainWindow):
         self.map_canvas = None
         self.map_gdf_plot = gpd.GeoDataFrame()
         self.map_tile_limit = 400
-        self.map_user_agent = "Mozilla/5.0 (compatible; AtlasManager/1.0)"
+        self.map_user_agent = build_osm_user_agent("MESA-Atlas", mesa_version_label(self.cfg))
 
         # Thread-safe signals
         self._signals = _AtlasSignals()
@@ -750,7 +751,10 @@ class AtlasManagerWindow(QMainWindow):
 
         if crs_epsg == 3857 and ctx is not None:
             try:
-                ctx.add_basemap(self.map_ax, crs="EPSG:3857", source=ctx.providers.OpenStreetMap.Mapnik, reset_extent=False)
+                # OSM blocks contextily's own random user agent, with a 200 and a placeholder
+                # tile, so nothing raises. See learning.md "A blocked map tile looks like a success".
+                ctx.add_basemap(self.map_ax, crs="EPSG:3857", source=ctx.providers.OpenStreetMap.Mapnik,
+                                reset_extent=False, headers={"user-agent": self.map_user_agent})
                 return
             except Exception:
                 pass

@@ -1502,3 +1502,9 @@ This guidance was folded into the wiki **Data** page (`mesa.wiki/Data.md`) on 20
 - Rule: a helper in `INPROCESS_HELPERS` must return its top-level window from `run()`. The launcher keeps the reference; a PySide6 window with no parent and no reference is destroyed when the function returns.
 - Why: `analysis_present.main()` ended with `window.show()` and returned nothing, so "Compare study areas" closed the viewer as soon as it was built. The log said "Comparison viewer initialised" and no error was raised. The code had been that way since the move to PySide6 in April 2026. As a script it worked, because `app.exec()` runs while the local variable is alive.
 - How to apply: when adding or rewriting a helper, end `run()` with the window, and test it through the launcher or by collecting garbage after `run()` (`tests/test_comparison_window.py`). A log line saying a window was initialised does not show that it is on screen.
+
+## A blocked map tile looks like a success (2026-11-29)
+
+- Rule: every request to tile.openstreetmap.org carries a MESA user agent (`mesa_osm_tiles.build_osm_user_agent`). With contextily, pass it as `headers={"user-agent": ...}`.
+- Why: the atlas preview showed "Access blocked" tiles. contextily identifies itself as `contextily-<random hex>`, and OSM answered that with HTTP 200, a placeholder image and an `x-blocked` header, so `raise_for_status` passed and the tile fallback never ran. The same tile requested under a MESA name came back as a real map.
+- How to apply: when adding a basemap, look at the picture; a status code does not show a block. `report_generate._plot_basemap` still calls contextily without headers when `report_basemap_mode` is `contextily` or `auto`; the shipped value is `xyz`, which does not use contextily.
