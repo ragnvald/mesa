@@ -39,3 +39,32 @@ def test_an_installer_older_than_the_build_in_the_zip_is_refused(tmp_path: Path)
     os.utime(setup, (1_600_000_000, 1_600_000_000))  # September 2020
     with pytest.raises(zenodo_release.Stop, match="older"):
         zenodo_release.check_setup(setup, "5.8.0", _zip_built(tmp_path / "a.zip", 2025))
+
+
+class _RefusingParts:
+    """Zenodo as on 2026-11-29: the parts of a file are refused, the file as a whole is taken."""
+
+    def __init__(self, md5: str):
+        self.md5, self.calls = md5, []
+
+    def call(self, method, url, body=None, *, data=None, length=None, ok=()):
+        self.calls.append((method, url))
+        if "/content/" in url:
+            raise zenodo_release.Refused("403")
+        if url.endswith("/api/deposit/depositions/7"):
+            return {"links": {"bucket": "https://zenodo.org/api/files/b"}}
+        if url.startswith("https://zenodo.org/api/files/b/"):
+            sent = b"".join(iter(lambda: data.read(3), b""))
+            return {"size": len(sent), "checksum": f"md5:{self.md5}"}
+        return {"entries": []}
+
+
+def test_refused_parts_are_not_retried_and_the_file_goes_whole(tmp_path: Path) -> None:
+    build = tmp_path / "MESA_580.zip"
+    build.write_bytes(b"0123456789" * 10)
+    z = _RefusingParts("abc")
+    zenodo_release.put_file(z, {"id": 7}, build, build.stat().st_size, "abc")
+    assert sum("/content/" in url for _, url in z.calls) == 1
+    assert ("DELETE", "/api/records/7/draft/files/MESA_580.zip") in z.calls
+    assert ("PUT", "https://zenodo.org/api/files/b/MESA_580.zip") in z.calls
+    assert not build.with_suffix(".upload.json").exists()

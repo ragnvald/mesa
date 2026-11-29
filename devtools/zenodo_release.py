@@ -70,6 +70,10 @@ class Stop(Exception):
     """A condition that ends the run with a message and no traceback."""
 
 
+class Refused(Stop):
+    """Zenodo answered 403. Trying the same request again does not help."""
+
+
 # ----------------------------------------------------------------------------- text
 def read_release_text(version: str) -> tuple[str, str]:
     """Title and HTML description from devtools/ZENODO_<version>.md."""
@@ -227,7 +231,8 @@ class Zenodo:
                 status = resp.status
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", "replace")[:1500]
-            raise Stop(f"{method} {urllib.parse.urlsplit(url).path} gave {exc.code}:\n{detail}") from None
+            kind = Refused if exc.code == 403 else Stop
+            raise kind(f"{method} {urllib.parse.urlsplit(url).path} gave {exc.code}:\n{detail}") from None
         if status not in ok:
             raise Stop(f"{method} {url} gave {status}.")
         return json.loads(raw) if raw else None
@@ -343,6 +348,13 @@ def put_file(z: Zenodo, draft: dict, zip_path: Path, size: int, md5: str) -> Non
                 try:
                     z.call("PUT", f"{files_url}/{key}/content/{n}", data=chunk, length=len(chunk))
                     break
+                except Refused:
+                    if done:
+                        raise
+                    print("  Zenodo refuses the parts (403); sending the file in one piece instead")
+                    z.call("DELETE", f"{files_url}/{key}")
+                    put_whole(z, draft, zip_path, size, md5, state_path)
+                    return
                 except (Stop, urllib.error.URLError, ConnectionError, TimeoutError, OSError) as exc:
                     if attempt == 20:
                         raise Stop(f"Part {n} failed twenty times; run again to go on from here.\n{exc}") from None
@@ -356,6 +368,49 @@ def put_file(z: Zenodo, draft: dict, zip_path: Path, size: int, md5: str) -> Non
             print(f"  part {n} of {parts} ({len(done)} done), {rate / 1024:.0f} KB/s, "
                   f"about {left / 3600:.1f} h left", flush=True)
     entry = z.call("POST", f"{files_url}/{key}/commit")
+    if entry.get("size") != size:
+        raise Stop(f"Zenodo has {entry.get('size')} bytes, expected {size}. Not published.")
+    _check_uploaded(entry, md5, state_path)
+    print("  uploaded")
+
+
+class _Progress:
+    """A file that says how far it has been read, a tenth at a time."""
+
+    def __init__(self, fh, size: int):
+        self._fh, self._size, self._sent, self._next, self._started = fh, size, 0, 1, time.time()
+
+    def read(self, amount: int = -1) -> bytes:
+        block = self._fh.read(amount)
+        self._sent += len(block)
+        while self._next <= 10 and self._sent * 10 >= self._size * self._next:
+            rate = self._sent / max(1.0, time.time() - self._started)
+            print(f"  {self._next * 10} % sent, {rate / 1024:.0f} KB/s", flush=True)
+            self._next += 1
+        return block
+
+
+def put_whole(z: Zenodo, draft: dict, path: Path, size: int, md5: str, state_path: Path) -> None:
+    """The older upload, one request for the whole file, through the draft's bucket. Zenodo has
+    refused parts that this accepts (2026-10-19 and 2026-11-29). See learning.md "Zenodo refuses
+    the parts but takes the file whole". A broken line costs the whole file."""
+    deposition = z.call("GET", f"/api/deposit/depositions/{draft['id']}")
+    bucket = (deposition.get("links") or {}).get("bucket")
+    if not bucket:
+        raise Stop("The draft has no bucket to upload into. Upload the file in the browser.")
+    for attempt in range(1, 4):
+        try:
+            with open(path, "rb") as fh:
+                entry = z.call("PUT", f"{bucket}/{urllib.parse.quote(path.name)}",
+                               data=_Progress(fh, size), length=size)
+            break
+        except Refused:
+            raise
+        except (Stop, urllib.error.URLError, ConnectionError, TimeoutError, OSError) as exc:
+            if attempt == 3:
+                raise Stop(f"{path.name} failed three times in one piece.\n{exc}") from None
+            print(f"  the upload broke off, trying again: {exc}", flush=True)
+            time.sleep(60)
     if entry.get("size") != size:
         raise Stop(f"Zenodo has {entry.get('size')} bytes, expected {size}. Not published.")
     _check_uploaded(entry, md5, state_path)
