@@ -1,0 +1,13 @@
+MESA - Mapping Environmentally Sensitive Assets
+Copyright (C) 2023-2026 Ragnvald Larsen
+
+MESA is free software under the GNU General Public License, version 3 or later. You may use, study, change and share it under that license. It comes with no warranty.
+
+Your data and the results you produce remain yours.
+
+Libraries included with MESA have licenses of their own. Their texts are in the "licenses" folder of the program. Source code: https://github.com/ragnvald/mesa
+
+The full license text follows.
+
+----------------------------------------------------------------------
+

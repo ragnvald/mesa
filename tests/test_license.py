@@ -34,7 +34,7 @@ def test_the_license_dialog_names_the_owner_and_shows_the_license() -> None:
 def test_every_place_names_the_same_owner_and_license() -> None:
     assert mc.LICENSE_ID == "GPL-3.0-or-later"
     for relative in ("README.md", "devtools/READ_ME_FIRST.txt", "devtools/build_user_guide.py",
-                     "devtools/third_party_licenses.py"):
+                     "devtools/third_party_licenses.py", "devtools/installer_license_header.txt"):
         text = " ".join((ROOT / relative).read_text(encoding="utf-8").split())
         assert mc.COPYRIGHT_LINE in text, relative
         assert "version 3 or later" in text, relative

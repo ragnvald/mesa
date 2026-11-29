@@ -52,13 +52,44 @@ def test_a_signed_installer_is_not_wrapped_around_unsigned_programs(tmp_path: Pa
 
 def test_the_compiler_gets_the_folder_the_version_and_only_then_a_sign_tool(tmp_path: Path) -> None:
     iscc, dist, out = tmp_path / "ISCC.exe", tmp_path / "mesa", tmp_path / "out"
-    plain = build_installer.iscc_command(iscc, dist, out, "5.7.1", sign=False, fast=False)
+    page = tmp_path / "license_page.txt"
+    plain = build_installer.iscc_command(iscc, dist, out, "5.7.1", page, sign=False, fast=False)
     assert plain[0] == str(iscc) and plain[-1].endswith("mesa.iss")
     assert f"/DSourceDir={dist}" in plain and "/DAppVersion=5.7.1" in plain
-    assert "/DOutputName=MESA-5.7.1-setup" in plain
+    assert "/DOutputName=MESA-5.7.1-setup" in plain and f"/DLicenseText={page}" in plain
     assert not any(arg.startswith(("/S", "/DSignToolName", "/DCompression")) for arg in plain)
 
-    signed = build_installer.iscc_command(iscc, dist, out, "5.7.1", sign=True, fast=True)
+    signed = build_installer.iscc_command(iscc, dist, out, "5.7.1", page, sign=True, fast=True)
     tool = next(arg for arg in signed if arg.startswith("/S"))
     assert tool.startswith(f"/S{build_installer.SIGN_TOOL}=") and tool.endswith("--sign-file $f")
     assert f"/DSignToolName={build_installer.SIGN_TOOL}" in signed and "/DSolid=no" in signed
+
+
+def test_the_license_page_says_whose_mesa_is_and_then_gives_the_license(tmp_path: Path) -> None:
+    dist = _distribution(tmp_path / "mesa")
+    shipped = (DEVTOOLS_DIR.parent / "LICENSE").read_text(encoding="utf-8")
+    (dist / "LICENSE.txt").write_text(shipped, encoding="utf-8")
+    raw = build_installer.write_license_page(dist, tmp_path / "page.txt").read_bytes()
+    assert raw.startswith(b"\xef\xbb\xbf")
+    page = raw.decode("utf-8-sig").replace("\r\n", "\n")
+    assert page.index("Copyright (C) 2023-2026 Ragnvald Larsen") < page.index("GNU GENERAL PUBLIC LICENSE\n")
+    assert page.endswith(shipped.replace("\r\n", "\n"))
+
+
+def test_no_line_of_the_installer_script_is_mistaken_for_a_directive() -> None:
+    directives = ("#ifndef", "#ifdef", "#else", "#endif", "#define", "#error")
+    lines = (DEVTOOLS_DIR / "mesa.iss").read_text(encoding="utf-8").splitlines()
+    stray = [line.strip() for line in lines
+             if line.lstrip().startswith("#") and not line.lstrip().startswith(directives)]
+    assert not stray, stray  # "#13#10" at the start of a line stops the compiler
+
+
+def test_the_installer_shows_the_license_and_the_two_folders_without_asking_to_accept() -> None:
+    script = (DEVTOOLS_DIR / "mesa.iss").read_text(encoding="utf-8")
+    settings = [line.strip() for line in script.splitlines() if not line.lstrip().startswith((";", "//"))]
+    assert "InfoBeforeFile={#LicenseText}" in settings
+    assert not [line for line in settings if line.startswith("LicenseFile=")]  # that page demands "I accept"
+    assert "AppCopyright=Copyright (C) 2023-2026 Ragnvald Larsen" in settings
+    for words in ("'THE PROGRAM'", "'YOUR DATA'", "'Program folder:'", "chosen when MESA first starts",
+                  "uninstalling leave it untouched"):
+        assert words in script, words

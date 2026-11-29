@@ -21,6 +21,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -28,6 +29,7 @@ import sign_win
 
 DEVTOOLS_DIR = Path(__file__).resolve().parent
 ISS = DEVTOOLS_DIR / "mesa.iss"
+LICENSE_HEADER = DEVTOOLS_DIR / "installer_license_header.txt"
 DEFAULT_DIST = Path("D:/dist/mesa")
 SIGN_TOOL = "mesasign"      # the name mesa.iss and ISCC agree on
 
@@ -77,10 +79,18 @@ def check_distribution(dist: Path, sign: bool) -> None:
                 f"Sign the distribution before it is packaged: devtools\\sign_win.py {dist}")
 
 
-def iscc_command(iscc: Path, dist: Path, out_dir: Path, version: str, sign: bool, fast: bool) -> list[str]:
+def write_license_page(dist: Path, target: Path) -> Path:
+    """What the installer's license page shows: MESA's own words, then the license it ships."""
+    text = LICENSE_HEADER.read_text(encoding="utf-8") + (Path(dist) / "LICENSE.txt").read_text(encoding="utf-8")
+    Path(target).write_text(text, encoding="utf-8-sig")     # Inno Setup reads UTF-8 only with the mark
+    return Path(target)
+
+
+def iscc_command(iscc: Path, dist: Path, out_dir: Path, version: str, license_page: Path,
+                 sign: bool, fast: bool) -> list[str]:
     cmd = [str(iscc), "/Qp",
            f"/DAppVersion={version}", f"/DSourceDir={dist}", f"/DOutputDir={out_dir}",
-           f"/DOutputName=MESA-{version}-setup"]
+           f"/DOutputName=MESA-{version}-setup", f"/DLicenseText={license_page}"]
     if fast:
         cmd += ["/DCompression=lzma2/fast", "/DSolid=no"]
     if sign:
@@ -111,7 +121,9 @@ def build_installer(dist: Path = DEFAULT_DIST, out_dir: Path | None = None, sign
     target = out_dir / f"MESA-{version}-setup.exe"
     log(f"[installer] Packaging {dist} as {target}" + (" (light compression)" if fast else ""))
     started = time.perf_counter()
-    done = subprocess.run(iscc_command(iscc, dist, out_dir, version, sign, fast))
+    with tempfile.TemporaryDirectory() as tmp:
+        page = write_license_page(dist, Path(tmp) / "license_page.txt")
+        done = subprocess.run(iscc_command(iscc, dist, out_dir, version, page, sign, fast))
     if done.returncode != 0 or not target.is_file():
         raise InstallerError(f"Inno Setup failed (exit code {done.returncode}).")
     if sign and not sign_win.has_signature(target):
