@@ -1733,3 +1733,41 @@ At the end 202 tests passed. Decided by the user: commit and push, no build and 
 a few more small things go into 5.8 first. GitHub push protection was not switched on. Nothing was
 reported to mesa-server or mesa_demodata; the change in line figures concerns anyone comparing
 desktop results with results computed by an older PROJ.
+
+## 2026-11-29 — The 3D views are made matt and three times taller
+
+Asked for by the user: the 3D columns in the generated QGIS project were too shiny, and the tallest
+should be three times as high. Key light 1.25 to 0.7, fill 0.35 to 0.25, highlight 0.45 at
+shininess 48 to 0.005 at 16; the height share of the span 0.06 to 0.18, floor 25 to 75 m, ceiling
+2500 to 7500 m, cap 4 to 12 cell widths (learning.md "Light in the 3D views").
+
+QGIS on the development machine is now 4.4.0 and 3.44.16. Both read the new project with all 280
+3D rules and no warning. For the first time the views were rendered without a window, through a 3D
+map item in a print layout: the old settings showed a white glare over much of the scene on an H3
+and a QDGC layer, the new ones showed legend colours. The mosaic view did not finish rendering. A
+speckled pattern on the tops of the finest grid is there both before and after and was not looked
+into.
+
+The user also asked whether a corresponding ArcGIS export can be made; assessed, not built. ArcMap
+and ArcScene were retired on 2026-03-01, so ArcGIS Pro is the target. The GDAL that MESA ships
+wrote the project's results to a file geodatabase (14 feature classes, 32 s, 259 MB, same rows,
+area equal to 3 parts in 10^11). Esri's published CIM specification covers extrusion by expression,
+scene lighting and renderers in map files (.mapx), which MESA could write as JSON; a project file
+(.aprx) is not a format meant to be written from outside. No ArcGIS is installed, so nothing has
+been opened in it. Awaiting the user's decision.
+
+## 2026-11-29 — A first ArcGIS export, written without ArcGIS
+
+The user could not test with ArcGIS and asked for the export anyway: publish early, and let those
+who are not satisfied say so. Stage 7 now also writes `output/arcgis`: a file geodatabase with the
+results, a 2D map file and two local scenes with the same column heights as the QGIS views, and a
+README that says it is untested. On the demonstration project: 14 feature classes, 793 999
+polygons, 218 MB, about half a minute. Layers above two million cells are left out, and backups
+leave the folder out. How it was checked without ArcGIS is in learning.md "ArcGIS files written
+without ArcGIS".
+
+Testing the colours showed that the web map had never used the project's own A to E colours;
+fixed. 212 tests pass and stage 7 ran headless on a copy of the project.
+
+Decided by the user: commit and push, then a signed build; whether to publish on GitHub and Zenodo
+is decided afterwards.

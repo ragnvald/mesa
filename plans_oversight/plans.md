@@ -197,6 +197,18 @@ Left:
 
 ---
 
+### A9. ArcGIS export — first version out for feedback
+
+- **State:** written 2026-11-29 (`code/arcgis_export.py`, stage 7), never opened in ArcGIS.
+- **Open:** whether the map files import, whether the 3D scenes draw with their columns, colours
+  and light, and whether the camera frames the area well. Say in the release notes that it is a
+  first version and ask for reports.
+- **Left out on purpose:** ArcMap and ArcScene (retired 2026-03-01), a project file (.aprx),
+  online basemaps.
+- **Refs:** learning.md "ArcGIS files written without ArcGIS".
+
+---
+
 ## B. Ideas — candidates, not yet decided
 
 - **Scalable processing — bounded-working-set partitioning & adaptive sizing
