@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import os
 import sys
+from email.message import Message
 from pathlib import Path
+from types import SimpleNamespace
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -14,6 +16,7 @@ for extra in (ROOT, ROOT / "code", ROOT / "devtools"):
 
 import mesa  # noqa: E402
 import mesa_constants as mc  # noqa: E402
+import pytest  # noqa: E402
 import third_party_licenses  # noqa: E402
 from PySide6.QtWidgets import QApplication, QLabel, QPlainTextEdit, QWidget  # noqa: E402
 
@@ -66,3 +69,14 @@ def test_running_the_collection_again_leaves_nothing_old_behind(tmp_path: Path) 
     stale.write_text("old", encoding="utf-8")
     third_party_licenses.collect(tmp_path / "licenses", distributions=[], log=lambda m: None)
     assert not stale.exists()
+
+
+@pytest.mark.parametrize("name", ["pyobjc-framework-Security", "pyobjc-framework-UniformTypeIdentifiers"])
+def test_a_mac_package_without_a_text_gets_the_one_mesa_supplies(tmp_path: Path, name: str) -> None:
+    # Only a Mac build has these installed, so they are stood in for here.
+    meta = Message()
+    meta["Name"] = name
+    dist = SimpleNamespace(metadata=meta, version="1", files=[])
+    without = third_party_licenses.collect(tmp_path / "licenses", distributions=[dist], log=lambda m: None)
+    assert without == []
+    assert "Ronald Oussoren" in (tmp_path / "licenses" / f"{name}-1" / "pyobjc-LICENSE.txt").read_text("utf-8")

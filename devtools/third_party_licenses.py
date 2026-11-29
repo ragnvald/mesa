@@ -28,6 +28,8 @@ _SUPPLIED = {
     "pyside6-essentials": "LGPL-3.0.txt",
     "shiboken6": "LGPL-3.0.txt",
     "proxy-tools": "proxy_tools-LICENSE.txt",
+    "pyobjc-framework-security": "pyobjc-LICENSE.txt",
+    "pyobjc-framework-uniformtypeidentifiers": "pyobjc-LICENSE.txt",
 }
 
 _INTRO = """Licenses of what MESA is built with
