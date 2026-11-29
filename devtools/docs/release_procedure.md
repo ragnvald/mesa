@@ -68,7 +68,9 @@ py -V:3.14 -m venv .venv_audit
 
 Pass på: «No known vulnerabilities found» kommer også når stien er feil og ingenting er sjekket. Legg til `--format json` og se at listen har pakker i seg (81 i byggemiljøet 2026-11-27).
 
-En rettelse er ikke inne før den er installert. Etter at en versjon er løftet i `requirements_py314.txt`, kjør `devtools\setup_venvs.bat`, og det samme på Mac-en. Begge byggeskriptene stopper før de rører noe hvis det installerte avviker fra kravfilen (`devtools/check_requirements.py`, se learning.md «A pin is not an install»).
+En rettelse er ikke inne før den er installert. Etter at en versjon er løftet i `requirements_py314.txt`, kjør `devtools\setup_venvs.bat`, og det samme på Mac-en. Begge byggeskriptene stopper før de rører noe hvis det installerte avviker fra kravfilen eller hvis Python er eldre enn 3.14.10 (`devtools/check_requirements.py`, se learning.md «A pin is not an install»).
+
+`pip-audit` ser bare Python-pakkene. Tolken og C-bibliotekene inni pakkene (GDAL, curl, OpenSSL, expat og flere) må slås opp for seg, for eksempel i OSV på versjonstaggen. Se om nyere pakker finnes før hver utgivelse.
 
 ### 5. Commit stempelet
 

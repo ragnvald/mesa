@@ -18,6 +18,11 @@ from typing import Callable
 from packaging.requirements import Requirement
 
 
+# Earlier 3.14 releases have known vulnerabilities in the standard library. A build ships
+# the interpreter that runs it, and no requirement file can say which that is.
+MINIMUM_PYTHON = (3, 14, 10)
+
+
 def read_requirements(path: Path) -> list[Requirement]:
     """The requirements in a file, with the files it includes through -r."""
     path = Path(path).resolve()
@@ -52,13 +57,22 @@ def mismatches(path: Path, version_of: Callable[[str], str] = metadata.version,
     return problems
 
 
-def check(path: Path) -> str | None:
-    """None when the environment matches the file, otherwise what differs and what to run."""
-    problems = mismatches(path)
+def check(path: Path, version_of: Callable[[str], str] = metadata.version,
+          python: tuple = sys.version_info) -> str | None:
+    """None when the environment is fit to build from, otherwise what differs and what to run."""
+    problems, advice = [], []
+    if tuple(python[:3]) < MINIMUM_PYTHON:
+        wanted = ".".join(map(str, MINIMUM_PYTHON))
+        problems.append(f"Python {'.'.join(map(str, python[:3]))} is running, {wanted} or newer is required")
+        advice.append(f"Install Python {wanted} or newer (Windows: pymanager install --update 3.14).")
+    differing = mismatches(path, version_of)
+    if differing:
+        problems += differing
+        advice.append(f'"{sys.executable}" -m pip install -r "{Path(path)}"')
     if not problems:
         return None
-    return ("This Python environment differs from the requirement files:\n  " + "\n  ".join(problems)
-            + f'\nBring it up to date with:\n  "{sys.executable}" -m pip install -r "{Path(path)}"')
+    return ("This Python environment is not the one to build from:\n  " + "\n  ".join(problems)
+            + "\nBring it up to date with:\n  " + "\n  ".join(advice))
 
 
 def main(argv: list[str]) -> int:

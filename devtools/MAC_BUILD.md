@@ -38,6 +38,10 @@ Requirements for a clean compile venv: `requirements_compile_mac.txt`
 `build_mac.py` stops before it builds anything if the interpreter's packages differ
 from that file; bring it up to date with `pip install -r requirements_compile_mac.txt`.
 
+It also stops on a Python older than 3.14.10.
+
+The pinned wheels need macOS 14 or newer.
+
 ### Known Phase-1 limitation
 
 Only the MAIN app is frozen. The subprocess helpers (`combined_map`,

@@ -11,7 +11,11 @@
 #   macOS:    python3.14 -m venv .venv314 && .venv314/bin/python -m pip install -r requirements_py314.txt
 #   Windows:  py -V:3.14 -m venv .venv314 && .venv314\Scripts\python -m pip install -r requirements_py314.txt
 #
+# Use CPython 3.14.10 or newer: earlier releases have known vulnerabilities, and the
+# build scripts refuse them.
+#
 # Notes:
+# - rasterio stays at 1.5.1: 1.5.2 raises the lowest macOS from 14 to 15.
 # - pyogrio replaces fiona (fiona has no cp314 wheel; pyogrio bundles GDAL and does).
 # - numpy 2.x / pandas 3.x / shapely 2.1 — see learning.md for the migration notes.
 # - The clustering extras for full SKATER (hdbscan/libpysal/spopt) are NOT pinned here;
@@ -53,21 +57,21 @@ pyobjc-framework-Quartz==12.2.1 ; sys_platform == "darwin"
 pyobjc-framework-Security==12.2.1 ; sys_platform == "darwin"
 pyobjc-framework-UniformTypeIdentifiers==12.2.1 ; sys_platform == "darwin"
 pyobjc-framework-WebKit==12.2.1 ; sys_platform == "darwin"
-pyogrio==0.12.1
+pyogrio==0.13.0
 pyparsing==3.3.2
-pyproj==3.7.2
+pyproj==3.8.0
 PySide6==6.11.1
 PySide6_Addons==6.11.1
 PySide6_Essentials==6.11.1
 python-dateutil==2.9.0.post0
 python-docx==1.2.0
 pywebview==6.2.1
-rasterio==1.5.0
+rasterio==1.5.1
 reportlab==5.0.0
 requests==2.34.2
 scikit-learn==1.9.0
 scipy==1.18.0
-shapely==2.1.2
+shapely==2.2.0
 shiboken6==6.11.1
 six==1.17.0
 threadpoolctl==3.6.0

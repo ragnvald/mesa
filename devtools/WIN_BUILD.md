@@ -42,6 +42,7 @@ På byggemaskinen er det to mapper til, og de skal heller ikke forveksles med de
 
 | Hva | Hvordan |
 | --- | --- |
+| Python 3.14.10 eller nyere | `pymanager install --update 3.14`. Bygget tar med seg tolken det kjøres med, og stopper på en eldre. Oppdateringen gjelder alle prosjekter på maskinen som bruker Python 3.14 |
 | Byggemiljøet `.venv_compile` | `devtools\setup_venvs.bat` (leser `requirements_compile_win.txt`). Kjøres igjen hver gang en versjon i kravfilene er endret; bygget stopper ellers |
 | Azure CLI | `winget install -e --id Microsoft.AzureCLI` |
 | Artifact Signing Client Tools (dlib og signtool) | `winget install -e --id Microsoft.Azure.ArtifactSigningClientTools` |
@@ -142,7 +143,7 @@ Ingen av de fire punktene er gjort ennå.
 | Signeringen feiler med 403 | Brukeren mangler rollen Artifact Signing Certificate Profile Signer |
 | `build_installer.py` sier at exe-filer mangler signatur | Bygget ble kjørt uten `MESA_SIGN`. Kjør `devtools\sign_win.py D:\dist\mesa` |
 | `build_installer.py` finner ikke `ISCC.exe` | Inno Setup 6 er ikke installert |
-| Bygget stopper med «This Python environment differs from the requirement files» | Installert versjon er ikke den som står i kravfilen. Kjør `devtools\setup_venvs.bat` |
+| Bygget stopper med «This Python environment is not the one to build from» | Meldingen sier hva: for gammel Python, eller en annen versjon enn i kravfilen. Oppdater Python om det trengs, og kjør `devtools\setup_venvs.bat` |
 
 ## Verdt å vite
 

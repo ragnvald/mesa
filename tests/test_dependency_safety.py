@@ -63,6 +63,18 @@ def test_a_wrong_environment_stops_the_build_before_anything_is_emptied(monkeypa
     assert touched == []
 
 
+_HAVE = {"pillow": "13.0.0", "certifi": "2026.11.20", "jaraco.text": "4.0", "pyobjc-core": "12.2.1"}
+
+
+def test_a_current_python_is_accepted(tmp_path: Path) -> None:
+    assert check_requirements.check(_requirements(tmp_path), _installed(_HAVE), (3, 14, 10)) is None
+
+
+def test_an_older_python_is_refused(tmp_path: Path) -> None:
+    problem = check_requirements.check(_requirements(tmp_path), _installed(_HAVE), (3, 14, 6))
+    assert "Python 3.14.6 is running, 3.14.10 or newer is required" in problem
+
+
 def _picture(fmt: str, **options) -> io.BytesIO:
     buffer = io.BytesIO()
     Image.new("RGB", (8, 8), (10, 20, 30)).save(buffer, fmt, **options)
