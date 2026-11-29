@@ -1867,3 +1867,32 @@ image described in the entry above was built from `638677f`, without these commi
 neither `LICENSE.txt` and `licenses/` nor the license window decided for 5.8.0, and it should not
 be published. The Windows build entry above predates `638677f` as well: its programs run the
 worker start-up order that commit corrects. 228 tests pass on the merged tree, 1 skipped.
+
+## 2026-11-29 (Windows, through the evening) — Installer only, What's new, a new build and the wiki
+
+Early in the morning the release work was pushed, up to `b417e45`, after commit, push, build and
+the replacement of a Zenodo draft had been offered as one recommended choice, following an upload
+that had not been asked about at all. The user objected, the running build was stopped, and
+CLAUDE.md got the section "Ask first" (`dbdf9ee`).
+
+Decided: from 5.8.0 the Windows release is the installer only. Its pages were rewritten to show
+the license with Next only, to say which folder holds the program and which the data, and to
+repeat that before installing (`fddf773`). The first compile stopped on a script line beginning
+with `#13#10`. The installer made at 03:59 from `b417e45` (MD5
+`b21caba84859f52098f1b6e14e1d87bb`) predates `638677f`. The user guide and the note in the program
+folder now name the installer alone (`70b4c02`). The About tab got a What's new box with a short
+list of the changes since 5.7.1 (`b355c29`).
+
+In the evening `638677f` to `a2bea42` were pulled in and the program was built again at 20:19,
+from `a2bea42` and the changes that were committed afterwards as the four commits named here.
+234 tests passed before the build, and on `b355c29` in a clean clone afterwards. All six programs
+were signed and started, and the packaged `mesa.py` calls `freeze_support()` before the start-up
+routine. The pipeline was not run from the packaged build on a data folder other than the default.
+`MESA-5.8.0-setup.exe`, 912 369 256 bytes, MD5 `e95f1d963dfcf3094d232e1effec1b4a`, is signed and
+timestamped and has not been run by anyone.
+
+The wiki was pushed (`1a7f49b`, `7034fda`): a new Installation page for Windows and macOS with
+three places marked for macOS screenshots. Zenodo record 24640428 was still unpublished, so the
+user chose that the wiki describes 5.8.0 as coming and keeps 5.7.1 as the current download. The
+draft holds the zip and the installer of the early-morning build, which lack the fix and must not
+be published. Nothing was reported to mesa-server or mesa_demodata.

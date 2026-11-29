@@ -1534,3 +1534,9 @@ This guidance was folded into the wiki **Data** page (`mesa.wiki/Data.md`) on 20
 - Why: in a PyInstaller build a worker (and the resource tracker) starts the executable again and runs `mesa.py` as `__main__`; only `freeze_support()` takes it over. It was called in the block at the foot of the file, so every worker first ran `_bootstrap_config()`: workspace migration, seeding, the `config.ini` upgrade and the geocode-name migration. 5.7.1 shipped that way. In a test where the helper's data folder was not the default one and the default one was empty, a worker moved `config.ini`, `input` and `output` into the default folder during the pipeline run, which then failed. No path to that state was found through the launcher.
 - How to apply: keep new start-up code below the call. A test from source does not show this by itself; `tests/test_packaged_worker_start.py` stands in for PyInstaller's hook, and a packaged build is checked by running the pipeline on a data folder other than the default.
 - Non-regression guarantee: from source `freeze_support()` does nothing, and the main process of a packaged build passes it as before.
+
+## An Inno Setup line may not begin with # (2026-11-29)
+
+- Rule: in `devtools/mesa.iss`, keep `#13#10` and other character codes off the start of a line, also inside the `[Code]` section.
+- Why: the preprocessor reads every line that begins with `#` as one of its directives. A continuation line beginning with `#13#10` stopped the compile with "Unknown preprocessor directive", after the whole program had been built and signed.
+- How to apply: end the line before with the character code, or begin the new line with the text. `tests/test_build_installer.py` refuses such a line, so a run of the tests shows it before a compile does.
