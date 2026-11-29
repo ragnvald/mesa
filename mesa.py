@@ -2207,6 +2207,10 @@ def _bootstrap_config() -> None:
 # Kept here rather than in the __main__ block at the foot of the file so the
 # globals are ready before the module-level UI code below runs.
 if __name__ == "__main__":
+    # First: a packaged build's worker processes run this block too, and leave here.
+    # See learning.md "A packaged worker runs mesa.py as __main__".
+    import multiprocessing as _mp
+    _mp.freeze_support()
     _maybe_run_helper()  # macOS: dispatch --run-helper re-exec before UI bootstrap (no-op elsewhere)
     _choose_workspace_at_start()
     _bootstrap_config()
@@ -6691,9 +6695,6 @@ class MesaMainWindow(QMainWindow):
 # Entry point
 # =====================================================================
 if __name__ == "__main__":
-    import multiprocessing as _mp
-    _mp.freeze_support()
-
     # mesa.py sits at the repo root, so code/ (where mesa_shared lives) is not on
     # sys.path yet when running from source — frozen builds bundle it either way.
     _ensure_code_dir_on_syspath()
