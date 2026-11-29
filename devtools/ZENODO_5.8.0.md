@@ -28,22 +28,23 @@ Skrives av `zenodo_release.py`.
 ## Filer
 
 - `MESA-5.8.0-setup.exe` (Windows 11, 64-bit, installasjonsprogram, signert). Fra 5.8.0 publiseres Windows bare som installasjonsprogram, uten zip.
-- `MESA_580_macos_<dato>.dmg` (macOS 15 eller nyere, Apple Silicon, signert og notarisert)
+- `MESA_580_macos_2026_11_29.dmg` (macOS 15 eller nyere, Apple Silicon, signert og notarisert)
 
-IKKE PUBLISER ENNÅ. Windows-filen er laget, men ikke prøvd. Mac-bildet som finnes (`MESA_580_macos_2026_11_29.dmg`, 303 642 200 byte, MD5 `f9aca64412a1d585fedb9b103e3d34eb`) er bygget fra `d980eec` og mangler What's new-ruten (`b355c29`) og rettelsen i velkomstvinduet (`9392d67`). Bygg det på nytt fra `20f45b8` før det lastes opp, og før inn de nye tallene her.
+IKKE PUBLISER ENNÅ. Windows-installeren er ikke lastet opp, og ingen har prøvd noen av filene for hånd.
 
-Opplastingen tas i to kjøringer, siden en diskavbildning bare kan kontrolleres på macOS. Rekkefølgen betyr noe, for uten `--keep-previous` fjernes alt annet i utkastet.
+Mac-filen ligger i utkastet. Det som gjenstår, kjøres fra Windows, og **må** ha `--keep-previous`, ellers fjernes Mac-filen fra utkastet:
 
-1. Fra Windows: `zenodo_release.py 5.8.0 --setup D:\dist\MESA-5.8.0-setup.exe` (fjerner den gamle zip-filen og den gamle installeren).
-2. Fra Mac: `zenodo_release.py 5.8.0 --dmg <filen> --keep-previous`.
+    zenodo_release.py 5.8.0 --setup D:\dist\MESA-5.8.0-setup.exe --keep-previous
+
+`MESA_580_macos_2026_11_29.dmg`: 303 231 380 byte, MD5 `d4c26ca432212f774cce6f350d53a8ab`. Bygget 2026-11-29 kl. 22:11 fra `c32b3f8`, signert med Developer ID, godkjent av Apple (innsending `efcf2465-a048-4994-abe3-862323cc30d7`) og stemplet. Den pakkede appen kjørte prosesseringen i standard og annen datamappe, skrev den detaljerte rapporten og åpnet vinduene som ble prøvd. Ikke prøvd på macOS 15, og ingen har installert den for hånd.
 
 `MESA-5.8.0-setup.exe`: 912 397 216 byte, MD5 `ca7ae4aad094dfe39a7d8a83605fce8a`. Pakket 2026-11-29 kl. 21:05 med `build_installer.py --sign` av bygget fra kl. 20:59 (5 620 filer, `mesa_version = 5.8.0`, uten `secrets` og uten `log.txt`, med `LICENSE.txt` og `licenses/`). `mesa.exe` og de fem hjelperne er signert, og alle seks startet i den usette startprøven. Installasjonsfilen har gyldig og tidsstemplet signatur fra RAGNVALD LARSENS TJENESTER. Ingen har prøvd å installere den.
 
-BYGGCOMMIT: `20f45b8cb8cbd9602c63834dca54ab4dc2b9b741`. Den er målet for GitHub-taggen. Senere commits som bare endrer utgivelsestekster og notater, endrer ikke programmet.
+BYGGCOMMIT: Windows fra `20f45b8cb8cbd9602c63834dca54ab4dc2b9b741`, macOS fra `c32b3f8`. Programfilene (`mesa.py`, `code/`, `system_resources/`, `docs/`, `qgis/`, `config.ini`) er like i de to; forskjellen er Mac-byggeskriptet, en test og tekster. GitHub-taggen kan settes på `c32b3f8`.
 
 ## Publisert
 
-Ikke publisert ennå. Utkastet er record-id `24640428` (DOI `10.5281/zenodo.24640428` reservert), ny versjon av `23481060`. Det inneholder fortsatt zip-filen og installeren fra bygget kl. 02:27, som ikke skal publiseres. Se det på https://zenodo.org/uploads/24640428 . Record-id-en er ført inn i `RELEASE_NOTES_5.8.0.md`; slettes utkastet og lages på nytt, må den byttes ut der og her. Wikien viser fortsatt 5.7.1 som gjeldende nedlasting og må oppdateres etter publisering.
+Ikke publisert ennå. Utkastet er record-id `24640428` (DOI `10.5281/zenodo.24640428` reservert), ny versjon av `23481060`. 2026-11-29 om kvelden ble Mac-filen lastet opp, tittel og beskrivelse skrevet på nytt, og zip-filen og installeren fra bygget kl. 02:27 slettet. Utkastet inneholder nå bare Mac-filen. Se det på https://zenodo.org/uploads/24640428 . Record-id-en er ført inn i `RELEASE_NOTES_5.8.0.md`; slettes utkastet og lages på nytt, må den byttes ut der og her. Wikien viser fortsatt 5.7.1 som gjeldende nedlasting og må oppdateres etter publisering.
 
 ## Beskrivelse (lim inn som den er)
 

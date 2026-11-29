@@ -1945,3 +1945,19 @@ from `d980eec`. Before submission the packaged binary showed the first-start win
 home without writing anything, ran the pipeline and the detailed report, and opened the main,
 comparison and atlas windows; the Process button was not clicked in this build. 232 tests passed,
 1 skipped, on the commit. Not tried on macOS 15 or by hand, and nothing is on Zenodo.
+
+## 2026-11-29 (late night) — macOS image named MESA, and put in the Zenodo draft
+
+The disk image and macOS's first-opening question said "mesa"; `3b3e8ad` writes MESA as the
+bundle's name before signing. Commit, push, signing, notarisation and each change on Zenodo were
+asked one by one, as CLAUDE.md "Ask first" requires. Built from `c32b3f8`, accepted by Apple with
+no issues (submission `efcf2465-a048-4994-abe3-862323cc30d7`), `MESA_580_macos_2026_11_29.dmg`,
+303 231 380 bytes, MD5 `d4c26ca432212f774cce6f350d53a8ab`. The packaged app ran the pipeline on a
+default and on another data folder, wrote the detailed report and opened the welcome, main, maps,
+comparison and atlas windows; 238 tests passed, 1 skipped. The Process button was not clicked.
+
+In draft `24640428` the image was uploaded (parts refused with 403, sent whole), the title and
+description were rewritten from the project, and the zip and installer of the 02:27 build were
+removed. Nothing is published. The Windows installer is still to be uploaded, with
+`--keep-previous`. Three macOS pictures for the wiki's Installation page were taken and are not in
+the wiki.
