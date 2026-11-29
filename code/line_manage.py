@@ -14,8 +14,8 @@ import os, sys, uuid, threading, locale, configparser, argparse, warnings, time,
 from pathlib import Path
 from typing import Any, Dict, Optional
 from mesa_constants import TABLE_LINES, TABLE_LINES_ORIGINAL, TABLE_ASSET_GROUP, TABLE_GEOCODE_GROUP
-from mesa_shared import (example_line_mask, expose_bridge, guard_unsaved_on_close, leaflet_bundle, mesa_version_label,
-                         read_config, release_on_top_when_shown)
+from mesa_shared import (close_window, example_line_mask, expose_bridge, guard_unsaved_on_close, leaflet_bundle,
+                         mesa_version_label, read_config, release_on_top_when_shown)
 from mesa_osm_tiles import OsmTileProxyManager
 
 # --- pywebview config (quiet, Edge runtime preferred) ---
@@ -854,11 +854,8 @@ class Api:
                 return {"ok": False, "error": str(e)}
 
     def exit_app(self):
-        try:
-            OSM_PROXY.stop()
-            threading.Timer(0.05, _require_webview().destroy_window).start()
-        except Exception:
-            os._exit(0)
+        # The tile proxy stays up: the user may answer Cancel. atexit stops it.
+        close_window(_require_webview().windows[0])
 
 # ---------------- HTML/JS (unchanged behavior, minor wording tweaks) ----------------
 HTML = r"""<!doctype html>

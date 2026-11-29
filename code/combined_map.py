@@ -385,18 +385,7 @@ class _Api:
             return {"ok": False, "error": str(exc)}
 
     def exit_app(self):
-        # Match the proven pattern from map_overview / asset_map_view: the
-        # module-level destroy_window() reliably closes the active window across
-        # backends; fall back to a hard exit if it raises.
-        try:
-            webview.destroy_window()
-        except Exception:
-            try:
-                if self._window is not None:
-                    self._window.destroy()
-            except Exception:
-                pass
-            os._exit(0)
+        mesa_shared.close_window(self._window)
 
     # -- overview (index MBTiles) -------------------------------------------
     def area_stats(self) -> dict:

@@ -129,12 +129,8 @@ def _build_payload(html_const: str, osm_proxy, base_dir, cfg, ns: str) -> str:
 # app's public bridge methods, registered via window.expose.
 # ---------------------------------------------------------------------------
 def _host_exit(*_args, **_kwargs):
-    """Close the whole Special focus window."""
-    try:
-        webview.destroy_window()
-    except Exception:
-        import os
-        os._exit(0)
+    """Close the whole Special focus window, asking first if something is unsaved."""
+    mesa_shared.close_window(webview.windows[0])
     return {"ok": True}
 
 

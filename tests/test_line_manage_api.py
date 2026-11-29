@@ -92,7 +92,8 @@ class _FakeWindow:
         return self.answer
 
 
-def test_close_guard_only_asks_when_something_is_unsaved() -> None:
+def test_close_guard_only_asks_when_something_is_unsaved(monkeypatch) -> None:
+    monkeypatch.setattr(mesa_shared.sys, "platform", "win32")  # a Mac asks another way
     unsaved: list[str] = []
     window = _FakeWindow(answer=False)
     mesa_shared.guard_unsaved_on_close(window, lambda: unsaved)

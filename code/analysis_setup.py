@@ -14,6 +14,7 @@ from mesa_shared import (
     find_base_dir as resolve_base_dir,
     leaflet_bundle,
     choose_primary_geocode,
+    close_window,
     expose_bridge,
     mesa_version_label,
     read_config,
@@ -1296,8 +1297,8 @@ class WebApi:
             return {"ok": False, "error": str(exc)}
 
     def exit_app(self) -> None:
-      OSM_PROXY.stop()
-      threading.Timer(0.05, _require_webview().destroy_window).start()
+        # The tile proxy stays up: the user may answer Cancel. atexit stops it.
+        close_window(_require_webview().windows[0])
 
 
 # HTML payload inserted in the pywebview window (truncated for brevity in code review).

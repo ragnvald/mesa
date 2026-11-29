@@ -1292,11 +1292,41 @@ def bring_qt_window_to_front(widget) -> None:
         pass
 
 
+def close_window(window) -> None:
+    """For a page's Exit button: close the window the way its X does.
+
+    The closing handlers run, so unsaved edits are asked about and Cancel keeps
+    the window. On a timer, so the page's call is answered first. pywebview has no
+    destroy_window() in the module; see learning.md "Exit must take the same way
+    out as the X".
+    """
+    import threading
+
+    def _close() -> None:
+        if sys.platform == "darwin":
+            # Cocoa's destroy() is NSWindow.close, which asks no closing handler.
+            from PyObjCTools import AppHelper
+            AppHelper.callAfter(window.native.performClose_, None)
+        else:
+            window.destroy()
+
+    threading.Timer(0.05, _close).start()
+
+
+def _confirm_while_closing(window, title: str, message: str) -> bool:
+    if sys.platform == "darwin":
+        # A closing handler runs on the main thread, where create_confirmation_dialog()
+        # would wait for that same thread and never return.
+        from webview.platforms.cocoa import BrowserView
+        return bool(BrowserView.display_confirmation_dialog("OK", "Cancel", message))
+    return bool(window.create_confirmation_dialog(title, message))
+
+
 def guard_unsaved_on_close(window, unsaved_fn) -> None:
     """Ask before a pywebview window closes with unsaved edits; Cancel keeps it open.
 
     unsaved_fn() returns the names of the parts that have unsaved edits. pywebview
-    fires `closing` for the window's X and for destroy_window() alike, synchronously
+    fires `closing` for the window's X and for close_window() alike, synchronously
     on the GUI thread, so this one hook covers every way out and can veto it.
     """
     def _on_closing():
@@ -1306,7 +1336,8 @@ def guard_unsaved_on_close(window, unsaved_fn) -> None:
             return None
         if not names:
             return None
-        keep_closing = window.create_confirmation_dialog(
+        keep_closing = _confirm_while_closing(
+            window,
             "Unsaved changes",
             f"You have unsaved changes in: {', '.join(names)}.\n\nClose without saving them?",
         )
