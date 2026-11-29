@@ -38,10 +38,12 @@ Avgjør også om demodata må gis ut på nytt. Det må de bare når formatet på
 
 ### 2. Stemple versjonen
 
-To steder, og ingen andre:
+To steder med selve versjonsnummeret:
 
 - `config.ini`, `[DEFAULT] mesa_version`. Programmet leser versjonen herfra alle steder.
-- `devtools/build_user_guide.py`, konstanten `VERSION`, og kapittel 2 hvis utgivelsen har noe en bruker må vite.
+- `devtools/build_user_guide.py`, konstanten `VERSION`, og kapittel 2 hvis utgivelsen har noe en bruker må vite. Se også over «The current MESA x.y build» og «MESA x.y is the current release line» i kapittel 1; de sto igjen på 5.2 til 2026-11-29.
+
+Går utgivelsen inn i et nytt år, rettes årstallene i opphavsrettslinjen: `COPYRIGHT_LINE` i `code/mesa_constants.py`, og søk etter den gamle linjen (README, `READ_ME_FIRST.txt`, brukerveiledningen, `third_party_licenses.py`). `tests/test_license.py` sier fra om de spriker.
 
 Deretter `.\.venv\Scripts\python.exe devtools\build_user_guide.py`, som skriver de to `.docx`-filene i `docs/` og henter skjermbilder fra `..\mesa.wiki\images`.
 
@@ -94,13 +96,13 @@ Signering (lagt til 2026-11-26, og kjørt mot Azure Artifact Signing i et helt b
 
 Dagen før bygget: `az login --tenant <tenant-id>` (id-en står i `secrets/signing.ini`; uten `--tenant` ber ikke innloggingen om tofaktor og finner ingen abonnementer), og så `.\.venv_compile\Scripts\python.exe devtools\sign_win.py --check`, som signerer én kastefil. Svarer den ikke, er det bedre å vite det da enn midt i en utgivelse. Et ferdig bygg kan signeres uten å bygges på nytt: `devtools\sign_win.py D:\dist\mesa`. Filer som alt har signatur, røres ikke.
 
-Installasjonsprogram (lagt til 2026-11-26, ikke del av en utgivelse ennå): `.\.venv_compile\Scripts\python.exe devtools\build_installer.py --sign` pakker `D:\dist\mesa` til `D:\dist\MESA-<V>-setup.exe` med Inno Setup, og signerer installasjonsfilen og avinstallasjonsprogrammet. Valgene står i `devtools\mesa.iss`. Det tar om lag åtte minutter og gir 1,36 GB. Mappen må være signert først; skriptet stopper ellers. Installasjonen er ikke prøvd på en maskin ennå.
+Installasjonsprogram (lagt til 2026-11-26, med i utgivelsen fra 5.8.0): `.\.venv_compile\Scripts\python.exe devtools\build_installer.py --sign` pakker `D:\dist\mesa` til `D:\dist\MESA-<V>-setup.exe` med Inno Setup, og signerer installasjonsfilen og avinstallasjonsprogrammet. Valgene står i `devtools\mesa.iss`. Det tar om lag åtte minutter og gir 1,36 GB. Mappen må være signert først; skriptet stopper ellers. Lag den etter røyktesten i steg 8, og prøv installasjon, oppgradering og avinstallering (`devtools/WIN_BUILD.md`, steg 5) før utgivelsen.
 
 `devtools\compile_win_11.bat` gjør det samme. Det må være `.venv_compile`: `.venv` har ikke PyInstaller, og en start med feil tolk tømmer likevel `D:\dist\mesa`. Tar om lag ti minutter. Resultatet er `D:\dist\mesa`, og en linje i `D:\dist\build_history.log`.
 
 ### 7. Kontroller bygget
 
-Bygget avslutter selv med `verify_distribution()`, som stopper hvis noe annet enn det git sporer har kommet med. I tillegg:
+Bygget avslutter selv med `verify_distribution()`, som stopper hvis noe annet enn det git sporer har kommet med, eller hvis `LICENSE.txt` eller `licenses/` mangler. Til slutt starter det alle programmene usett (`devtools/smoke_start.py`, lagt til 2026-11-29) og feiler hvis ett ikke kommer opp. I tillegg:
 
 - `D:\dist\mesa\_internal\config.ini` har `mesa_version = <V>`.
 - Ingen `secrets`-mappe og ingen `log.txt` i `D:\dist\mesa`.
@@ -125,7 +127,7 @@ Compress-Archive -Path D:\dist\mesa -DestinationPath D:\dist\MESA_<VV>_win11_<D>
 Get-FileHash D:\dist\MESA_<VV>_win11_<D>.zip -Algorithm MD5
 ```
 
-Før størrelse, antall filer og MD5 inn i `ZENODO_<V>.md`. MD5 brukes til å kontrollere opplastingen i steg 10.
+Før størrelse, antall filer og MD5 inn i `ZENODO_<V>.md`, for zip-filen og installasjonsfilen. MD5 brukes til å kontrollere opplastingen i steg 10.
 
 ### 10 og 11. Zenodo
 
@@ -247,6 +249,7 @@ Zenodo kjører på InvenioRDM, som har et nyere API (`POST /api/records/<id>/ver
 `devtools/zenodo_release.py`, skrevet 2026-10-13. Det leser tittel og beskrivelse fra `ZENODO_<V>.md`; de faste metadataene (forfatter, lisens, keywords, related identifiers, fellesskap) står i skriptet. Tokenet leses fra `ZENODO_TOKEN` eller fra `secrets/zenodo.ini` (`[zenodo]`, `token = ...`, og `sandbox_token = ...` for sandkassen):
 
 ```
+zenodo_release.py 5.8.0 --zip D:\dist\MESA_580_win11_<D>.zip --setup D:\dist\MESA-5.8.0-setup.exe
 zenodo_release.py 5.7.1 --zip D:\dist\MESA_571_win11_2026_10_13.zip               utkast, stopper før publisering
 zenodo_release.py 5.7.1 --zip ... --publish                                        samme utkast, og publiserer
 zenodo_release.py 5.7.1 --discard                                                  sletter utkastet
@@ -258,7 +261,8 @@ Slik oppfører det seg:
 
 - Uten `--publish` lages bare utkast. Et utkast kan slettes; en publisert post kan ikke.
 - Det skal kunne kjøres på nytt: finnes det et utkast, brukes det. Ligger riktig fil der med riktig MD5, lastes den ikke opp igjen.
-- Det stopper før opplasting hvis zip-filen inneholder `secrets/` eller `log.txt`, og hvis `mesa_version` i zip-filens `config.ini` ikke er versjonen som gis ut.
+- Det stopper før opplasting hvis zip-filen inneholder `secrets/` eller `log.txt`, hvis den mangler `mesa/LICENSE.txt`, og hvis `mesa_version` i zip-filens `config.ini` ikke er versjonen som gis ut.
+- Med `--setup` stopper det hvis installasjonsfilen har et annet navn enn `MESA-<V>-setup.exe`, mangler signatur eller er eldre enn bygget i zip-filen.
 - Tokenet skrives aldri ut.
 - Etter publisering skriver det record-id og DOI til en liten fil som steg 12 og 14 leser.
 
