@@ -4,6 +4,7 @@ Without --publish everything stops at a draft, which can be inspected on zenodo.
 and thrown away with --discard. Publishing cannot be undone.
 
     zenodo_release.py 5.7.1 --zip D:\\dist\\MESA_571_win11_2026_10_13.zip     draft
+    zenodo_release.py 5.8.0 --zip ... --setup D:\\dist\\MESA-5.8.0-setup.exe   zip and installer
     zenodo_release.py 5.7.1 --zip ... --publish                              draft, then publish
     zenodo_release.py 5.7.1 --discard                                        delete the draft
     zenodo_release.py 5.7.1 --dmg MESA_571_macos_2026_10_17.dmg --keep-previous
@@ -179,6 +180,24 @@ def check_dmg(path: Path, version: str) -> tuple[int, str]:
             mount.rmdir()
         except OSError:
             pass
+    return path.stat().st_size, _md5(path)
+
+
+def check_setup(path: Path, version: str, beside: Path | None = None) -> tuple[int, str]:
+    """Refuse a Windows installer that is not named for this version, carries no signature,
+    or was made before the build in the zip it goes out with."""
+    import sign_win
+    if not path.is_file():
+        raise Stop(f"{path} does not exist.")
+    if path.name != f"MESA-{version}-setup.exe":
+        raise Stop(f"The installer of {version} is called MESA-{version}-setup.exe, not {path.name}.")
+    if sign_win.has_signature(path) is not True:
+        raise Stop(f"{path.name} carries no signature.")
+    if beside is not None:
+        with zipfile.ZipFile(beside) as zf:
+            built = [i.date_time for i in zf.infolist() if i.filename.lower().endswith("/mesa.exe")]
+        if built and path.stat().st_mtime < _dt.datetime(*built[0]).timestamp():
+            raise Stop(f"{path.name} is older than mesa.exe in {beside.name}: make it again from the same build.")
     return path.stat().st_size, _md5(path)
 
 
@@ -405,6 +424,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("version", help="for example 5.7.1")
     ap.add_argument("--zip", type=Path, help="the Windows build to upload")
+    ap.add_argument("--setup", type=Path, help="the signed Windows installer to upload")
     ap.add_argument("--dmg", type=Path, help="the macOS build to upload (a disk image)")
     ap.add_argument("--keep-previous", action="store_true",
                     help="keep the files the draft inherited from the previous version, to add a build beside them")
@@ -449,10 +469,12 @@ def main() -> int:
             return 0
 
         builds = [(check_zip, args.zip)] if args.zip else []
+        if args.setup:
+            builds.append((lambda path, version: check_setup(path, version, args.zip), args.setup))
         if args.dmg:
             builds.append((check_dmg, args.dmg))
         if not builds:
-            raise Stop("--zip or --dmg is required.")
+            raise Stop("--zip, --setup or --dmg is required.")
         checked = []
         for check, path in builds:
             print(f"Checking {path.name}")
