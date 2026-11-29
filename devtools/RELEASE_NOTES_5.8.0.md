@@ -2,7 +2,7 @@ MESA 5.8.0, for Windows and macOS, adds a Windows installer, two new ways of han
 
 ### Where can I find it?
 
-- [Zenodo record](https://doi.org/10.5281/zenodo.24640428): `MESA-5.8.0-setup.exe` (Windows installer) and `MESA_580_win11_2026_11_29.zip` (the same program as an archive), both for Windows 11, 64-bit, and a disk image (`.dmg`) for macOS 15 or newer on Apple Silicon. The macOS app is signed and notarised by Apple. The Windows programs are digitally signed.
+- [Zenodo record](https://doi.org/10.5281/zenodo.24640428): `MESA-5.8.0-setup.exe`, the installer for Windows 11, 64-bit, and a disk image (`.dmg`) for macOS 15 or newer on Apple Silicon. The macOS app is signed and notarised by Apple. The Windows installer and programs are digitally signed.
 - [All versions, and the reference to cite](https://doi.org/10.5281/zenodo.10775727)
 - [MESA project wiki](https://github.com/ragnvald/mesa/wiki), with the full [changelog](https://github.com/ragnvald/mesa/wiki/Mesa-changelog-overview)
 
@@ -19,7 +19,7 @@ The download contains no project data. Nine demonstration packages are published
 
 ### A Windows installer
 
-`MESA-5.8.0-setup.exe` installs MESA for your own user account, without administrator rights, in `%LocalAppData%\Programs\MESA`, with a Start menu shortcut. A later installer replaces the program. Your data folder is not touched, neither by an upgrade nor by uninstalling. The zip archive is still there for those who prefer it.
+`MESA-5.8.0-setup.exe` installs MESA for your own user account, without administrator rights, in `%LocalAppData%\Programs\MESA`, with a Start menu shortcut. A later installer replaces the program. Your data folder is not touched, neither by an upgrade nor by uninstalling. From this version the installer is the only Windows download; there is no zip archive.
 
 ### A 3D web map you can hand on
 
@@ -39,6 +39,7 @@ MESA 5.8.0 closes security weaknesses in earlier versions, in the map windows an
 - The 3D views in the QGIS project have matt lighting and columns three times as high.
 - A data folder kept from an earlier version receives the settings newer versions have added to `config.ini`. Your own values are kept.
 - The license is stated in the program (About tab), in the program folder (`LICENSE.txt`) and in the user guide, and the license texts of the libraries MESA is built with come along in the `licenses` folder.
+- The About tab has a **What's new** box with a short list of the changes.
 
 ## Fixes
 
@@ -50,7 +51,7 @@ MESA 5.8.0 closes security weaknesses in earlier versions, in the map windows an
 
 ## Upgrading
 
-On Windows, run the installer, or unzip the archive into a folder of its own and start `mesa.exe`. On macOS, open the disk image and drag MESA to the Applications folder, replacing the earlier version. Your data folder is used as it is. MESA asks whether to continue with the existing data, since it was last used with another version: answer that you continue. Run Process with the QGIS stage ticked to get the web map, the ArcGIS export and the new 3D views, and the Lines stage if you want line results that match this version.
+On Windows, run the installer and start MESA from the Start menu. If you used MESA from an unzipped folder, you can delete that folder once you have checked that your project opens. Versions before 5.6 kept the data in that folder, so move it to your data folder first. On macOS, open the disk image and drag MESA to the Applications folder, replacing the earlier version. Your data folder is used as it is. MESA asks whether to continue with the existing data, since it was last used with another version: answer that you continue. Run Process with the QGIS stage ticked to get the web map, the ArcGIS export and the new 3D views, and the Lines stage if you want line results that match this version.
 
 ## License
 
