@@ -300,66 +300,6 @@ def add_data_arg(src_path: Path, dest_name: str) -> list[str]:
     """Build a --add-data argument. On Windows, separator is ';'."""
     return ["--add-data", f"{str(src_path)}{os.pathsep}{dest_name}"]
 
-def tcltk_data_args() -> list[str]:
-    """Return --add-data args to bundle Tcl/Tk runtime data.
-
-    PyInstaller's tkinter runtime hook expects these folders to exist under
-    sys._MEIPASS (onedir: typically <dist>/_internal/):
-      - _tcl_data
-      - _tk_data
-
-    On some setups, the default hook detection can fail, producing:
-      Failed to execute script 'pyi_rth__tkinter' ... Tk data directory ... not found
-    """
-
-    if os.environ.get("MESA_SKIP_TCLTK", "0").strip().lower() in {"1", "true", "yes"}:
-        log("[NOTE] MESA_SKIP_TCLTK=1 -> skipping Tcl/Tk data collection")
-        return []
-
-    try:
-        from tkinter import Tcl  # type: ignore
-    except Exception as e:
-        log(f"[NOTE] tkinter not available in build environment; skipping Tcl/Tk data collection. Details: {e}")
-        return []
-
-    tcl = Tcl()
-
-    tcl_dir: Path | None = None
-    tk_dir: Path | None = None
-
-    try:
-        # Typically returns .../tcl/tcl8.6
-        tcl_dir = Path(tcl.eval("info library"))
-    except Exception as e:
-        log(f"[NOTE] Could not resolve Tcl 'info library'; skipping Tcl/Tk data collection. Details: {e}")
-        return []
-
-    try:
-        # Load Tk into the interpreter (does not need to open a window).
-        tcl.eval("package require Tk")
-        tk_dir = Path(tcl.eval("set tk_library"))
-    except Exception:
-        # Fallback: infer from Tcl layout
-        candidate = (tcl_dir.parent / "tk8.6")
-        if candidate.exists():
-            tk_dir = candidate
-
-    args: list[str] = []
-
-    if tcl_dir and tcl_dir.exists():
-        log(f"Including Tcl data: {tcl_dir} -> _tcl_data")
-        args += add_data_arg(tcl_dir, "_tcl_data")
-    else:
-        log(f"[NOTE] Tcl data dir not found: {tcl_dir}")
-
-    if tk_dir and tk_dir.exists():
-        log(f"Including Tk data: {tk_dir} -> _tk_data")
-        args += add_data_arg(tk_dir, "_tk_data")
-    else:
-        log(f"[NOTE] Tk data dir not found: {tk_dir}")
-
-    return args
-
 # ---------------------------------------------------------------------------
 # Build profiles
 #   Helpers: full GIS stack, onefile
@@ -427,7 +367,15 @@ PKG_RESOURCES_HIDDEN_IMPORTS: list[str] = [
     "--hidden-import", "autocommand",
     "--hidden-import", "backports.tarfile",
 ]
-HELPER_EXCLUDES = [
+# MESA draws with Qt, the web view and matplotlib's Agg. Tk stays out: since Python 3.14.10 its
+# data sits inside a zip that PyInstaller does not collect, and a program carrying Tk cannot
+# start. See learning.md "A build that cannot start".
+TK_EXCLUDES = [
+    "--exclude-module", "tkinter",
+    "--exclude-module", "_tkinter",
+]
+
+HELPER_EXCLUDES = TK_EXCLUDES + [
     "--exclude-module", "cupy",
     "--exclude-module", "cupy_backends",
     "--exclude-module", "numba",
@@ -470,7 +418,7 @@ MAIN_COLLECTS = [
     "--collect-submodules", "openpyxl",
     "--hidden-import", "et_xmlfile",
 ]
-MAIN_EXCLUDES = [
+MAIN_EXCLUDES = TK_EXCLUDES + [
     "--exclude-module", "cupy",
     "--exclude-module", "cupy_backends",
     "--exclude-module", "numba",
@@ -728,8 +676,6 @@ MESA_INPROCESS_HIDDEN_IMPORTS: list[str] = [
     "--hidden-import", "qgis_results_project",  # lazy import in processing_internal's tiles finally
     "--hidden-import", "distributable_map",  # lazy import in the QGIS stage
     "--hidden-import", "arcgis_export",  # lazy import in the QGIS stage
-    # matplotlib TkAgg backend (needed by atlas_manage + analysis_present)
-    "--hidden-import", "matplotlib.backends.backend_tkagg",
     "--hidden-import", "matplotlib.backends.backend_agg",
 ]
 
@@ -788,14 +734,13 @@ def build_helper(basename: str) -> None:
         # Minimap uses pywebview from the internal module.
         extra_collects += COLLECT_WEBVIEW
 
-    # Ensure Tcl/Tk data is bundled (some helpers may still need it indirectly).
     icon_path = resolve_app_icon()
     base_flags = FLAGS_HELPER
     if _helper_needs_scipy(basename, _read_helper_source(basename)):
         # COLLECT_SKLEARN bundles scipy for this helper; the default scipy exclude
         # would half-strip it (compiled extensions pruned) and crash sklearn.
         base_flags = _strip_exclude_module(FLAGS_HELPER, "scipy")
-    args = base_flags + tcltk_data_args() + hidden_imports + helper_collects_for(basename) + extra_collects + [
+    args = base_flags + hidden_imports + helper_collects_for(basename) + extra_collects + [
         "--name", basename,
         "--distpath", str(TOOLS_DIST),
         "--workpath", str(BUILD_FOLDER_ROOT / f"{basename}_build"),
@@ -816,10 +761,6 @@ def build_main() -> None:
     # GIS stack (geopandas/shapely/pyproj/pyogrio) is lazy-imported in mesa.py only when
     # status metrics need geometry calculations, and will be loaded from system Python.
     data_args: list[str] = []
-
-    # Ensure Tcl/Tk data is bundled (Tcl/Tk may still be needed indirectly).
-    # (Fixes runtime error: "Tk data directory ... not found" in compiled builds.)
-    data_args += tcltk_data_args()
 
     # Optional: embed system_resources into onedir (redundant but harmless)
     sysres = CODE_DIR / "system_resources"
@@ -1003,6 +944,11 @@ def copy_resources() -> None:
     # The one text file beside mesa.exe: what this folder is, and where the data goes.
     shutil.copy2(DEVTOOLS_DIR / "READ_ME_FIRST.txt", FINAL_DIST / READ_ME_NAME)
 
+    # MESA's license beside the program, and the license texts of what it is built with.
+    shutil.copy2(PROJECT_ROOT / "LICENSE", FINAL_DIST / "LICENSE.txt")
+    import third_party_licenses
+    third_party_licenses.collect(FINAL_DIST / "licenses", log=log)
+
     # NOTE: Intentionally do NOT copy secrets/ into distributions.
 
 
@@ -1016,6 +962,9 @@ def verify_distribution() -> None:
             problems.append(f"{name} must not be beside mesa.exe")
     if not (FINAL_DIST / READ_ME_NAME).is_file():
         problems.append(f"{READ_ME_NAME} is missing")
+    for name in ("LICENSE.txt", "licenses/README.txt"):
+        if not (FINAL_DIST / name).is_file():
+            problems.append(f"{name} is missing")
     for q in FINAL_DIST.glob("*"):
         if q.is_file() and q.suffix.lower() in (".parquet", ".mbtiles", ".gpkg", ".xlsx"):
             problems.append(f"{q.name} beside mesa.exe looks like project data")
@@ -1128,6 +1077,21 @@ def sign_distribution() -> None:
         sign_win.sign_tree(FINAL_DIST, everything=(SIGN_MODE == "all"), log=log)
     except sign_win.SigningError as exc:
         fail(f"Signing failed: {exc}")
+
+
+def check_programs_start() -> None:
+    """Start every program once, unseen. A build with a program that cannot start has failed."""
+    if os.environ.get("MESA_SMOKE", "1").strip().lower() in {"0", "false", "no"}:
+        log("[NOTE] MESA_SMOKE=0 -> the programs were not started.")
+        return
+    partial = any(os.environ.get(name, "").strip() for name in ("MESA_HELPERS", "MESA_HELPERS_SKIP"))
+    if partial or not (BUILD_MAIN and BUILD_HELPERS):
+        log("[NOTE] Partial build: the programs were not started. devtools/smoke_start.py does it.")
+        return
+    import smoke_start
+    problems = smoke_start.check_distribution(FINAL_DIST, log=log)
+    if problems:
+        fail("The build does not start:\n  - " + "\n  - ".join(problems))
 
 
 # ---------------------------------------------------------------------------
@@ -1266,6 +1230,7 @@ def main() -> None:
     strip_developer_only_files()
     verify_distribution()
     sign_distribution()
+    check_programs_start()
 
     exe_path = FINAL_DIST / f"{APP_NAME}.exe"
     if BUILD_MAIN:

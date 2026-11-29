@@ -94,6 +94,9 @@ def stage_resources(stage: Path) -> Path:
             _write_from_head(repo_path, stage / repo_path)
     for repo_path in _git_tracked("qgis"):
         _write_from_head(repo_path, stage / repo_path)
+    shutil.copy2(REPO_ROOT / "LICENSE", stage / "LICENSE.txt")
+    import third_party_licenses
+    third_party_licenses.collect(stage / "licenses")
     ignore = shutil.ignore_patterns(".DS_Store", *DOCS_NOT_SHIPPED)
     for name in ("docs", "system_resources"):
         src = REPO_ROOT / name
@@ -140,6 +143,9 @@ def verify_bundle(app: Path) -> None:
     for name in NEVER_SHIPPED:
         if (res / name).exists() or (app / "Contents" / "MacOS" / name).exists():
             problems.append(f"{name} must not ship")
+    for name in ("LICENSE.txt", "licenses/README.txt"):
+        if not (res / name).is_file():
+            problems.append(f"{name} is missing")
     cfg = res / "config.ini"
     if not cfg.is_file():
         problems.append("config.ini is missing")
@@ -304,9 +310,9 @@ def build_main(distpath: Path, clean: bool) -> Path:
     # The app is never written to, so its signature/notarization stays intact.
     stage = stage_resources(distpath.parent / "_mac_stage")
     data_args: list[str] = []
-    for name in ("config.ini", "build_info.json"):
+    for name in ("config.ini", "build_info.json", "LICENSE.txt"):
         data_args += add_data(stage / name, ".")
-    for name in ("system_resources", "docs", "qgis", "input"):
+    for name in ("system_resources", "docs", "qgis", "input", "licenses"):
         data_args += add_data(stage / name, name)
 
     # BASE_EXCLUDES (not MAIN_EXCLUDES) keeps scipy, which segmentation_setup

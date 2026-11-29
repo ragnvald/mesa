@@ -57,9 +57,9 @@ Type: filesandordirs; Name: "{app}\_internal"
 Type: filesandordirs; Name: "{app}\tools"
 
 [Files]
-; The layout is kept as built: mesa.exe finds its helpers in {app}\tools.
+; The layout is kept as built: mesa.exe finds its helpers in {app}\tools. LICENSE.txt and the
+; licenses folder are part of it.
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\MESA"; Filename: "{app}\mesa.exe"; WorkingDir: "{app}"

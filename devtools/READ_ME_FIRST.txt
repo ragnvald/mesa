@@ -1,7 +1,8 @@
 MESA
 ====
 
-Start MESA by double-clicking mesa.exe.
+Start MESA from the Start menu if you used the installer, or by double-clicking mesa.exe if
+you unzipped the archive.
 
 This folder is the program. It holds no project data, and nothing you put here is read.
 
@@ -42,10 +43,20 @@ MESA lists these steps when the restore has finished. Each record on Zenodo incl
 
 Upgrading
 ---------
-Unzip a new version into a folder of its own and start it. Your data folder is not touched.
+With the installer, run the installer of the new version: it replaces the old program. With
+the zip archive, unzip the new version into a folder of its own and start it. Either way your
+data folder is not touched, and uninstalling leaves it where it is.
 If the data folder was last used with another version, MESA asks whether to continue with
 that data or to start with an empty project. In the second case the old folder is renamed
 and kept; nothing is deleted.
+
+License
+-------
+MESA. Copyright (C) 2023-2026 Ragnvald Larsen.
+MESA is free software under the GNU General Public License, version 3 or later, and comes
+with no warranty. The license is in LICENSE.txt in this folder, and the source code is at
+https://github.com/ragnvald/mesa. MESA is built with libraries that have licenses of their
+own; their texts are in the licenses folder.
 
 More help
 ---------

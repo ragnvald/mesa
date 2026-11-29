@@ -6,6 +6,12 @@ For developers, the important point is that MESA is not one monolithic GIS appli
 
 If you are looking for end-user packaging notes, see [code/README.md](code/README.md). This root README is the developer-facing overview.
 
+## License
+
+MESA is free software under the **GNU General Public License, version 3 or later** (`GPL-3.0-or-later`), and comes with no warranty. Copyright (C) 2023-2026 Ragnvald Larsen. The full text is in [LICENSE](LICENSE).
+
+The libraries MESA is built with have licenses of their own. A build carries their texts in `licenses/`, gathered by [devtools/third_party_licenses.py](devtools/third_party_licenses.py); the JavaScript libraries kept in this repository have theirs beside them under [system_resources/vendor/](system_resources/vendor/).
+
 ## What The System Does
 
 MESA helps analysts move from raw geospatial inputs to decision-ready outputs.

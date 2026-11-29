@@ -1,12 +1,13 @@
 # MESA for Windows: bygg og signert installasjonsfil
 
-Status 26. november 2026. Windows-motstykket til `devtools/MAC_BUILD.md`. Hele utgivelsesløpet (versjonsstempel, zip, Zenodo, GitHub) står i `devtools/docs/release_procedure.md`; dette dokumentet dekker bare veien fra kildekode til signert installasjonsfil.
+Status 29. november 2026. Windows-motstykket til `devtools/MAC_BUILD.md`. Hele utgivelsesløpet (versjonsstempel, zip, Zenodo, GitHub) står i `devtools/docs/release_procedure.md`; dette dokumentet dekker bare veien fra kildekode til signert installasjonsfil.
 
 ## Kort fortalt
 
 - **Tre kommandoer:** logg inn i Azure, bygg med signering, lag installasjonsfilen. Til sammen om lag 20 minutter.
 - **Programmet og dataene ligger i hver sin mappe.** Bygg, installasjon, oppgradering og avinstallering rører bare programmet. Se neste avsnitt før du endrer noe i `devtools/mesa.iss`.
-- **Prøvd 26. november 2026:** et helt bygg signert mot Azure Artifact Signing, og en signert installasjonsfil laget av det.
+- **Prøvd 26. og 29. november 2026:** et helt bygg signert mot Azure Artifact Signing, og en signert installasjonsfil laget av det.
+- **Bygget starter programmene selv** (fra 29. november), usett, og feiler hvis ett av dem ikke kommer opp.
 - **Ikke prøvd:** ingen har kjørt installasjonsfilen. Installasjon, oppgradering og avinstallering er skrevet etter planen i A5 (`plans_oversight/plans.md`), ikke sett på en maskin.
 
 ## Mappene, og hva som aldri må blandes
@@ -16,7 +17,7 @@ Det er to mapper hos brukeren, og de har hver sin jobb:
 | | Installasjonsmappen (programmet) | Datamappen (arbeidsmappen) |
 | --- | --- | --- |
 | Hvor | `%LocalAppData%\Programs\MESA` | Brukeren velger ved første start. Forslaget er `Dokumenter\MESA`, eller `MESA` i hjemmemappen når Dokumenter synkroniseres av OneDrive eller lignende |
-| Innhold | `mesa.exe`, `tools\` (de fem hjelperne), `_internal\` (biblioteker og maler), `READ ME FIRST.txt`, `LICENSE.txt`, `unins000.exe` | `config.ini`, `input\`, `output\`, `qgis\`, `docs\`, `system_resources\`, `log.txt`, `.mesa_workspace.json` |
+| Innhold | `mesa.exe`, `tools\` (de fem hjelperne), `_internal\` (biblioteker og maler), `READ ME FIRST.txt`, `LICENSE.txt`, `licenses\`, `unins000.exe` | `config.ini`, `input\`, `output\`, `qgis\`, `docs\`, `system_resources\`, `log.txt`, `.mesa_workspace.json` |
 | Hvem skriver | Bare installasjonsprogrammet | MESA og brukeren |
 | Oppgradering | `_internal\` og `tools\` slettes og legges inn på nytt | Røres ikke av installasjonsprogrammet |
 | Avinstallering | Fjernes | Blir liggende |
@@ -86,6 +87,16 @@ Et ferdig bygg kan signeres uten å bygges på nytt: `devtools\sign_win.py D:\di
 
 ### 3. Kontroller bygget
 
+Bygget slutter med å starte alle seks programmene på et eget skrivebord som aldri vises (`devtools\smoke_start.py`): de fire med vindu må få opp vinduet sitt uten feilboks, de to andre må svare på `--help`, og distribusjonsmappen må være uendret etterpå. Det tar om lag to minutter. Feiler noe, avslutter bygget med feil. Prøven kan kjøres alene mot et ferdig bygg:
+
+```powershell
+.\.venv_compile\Scripts\python.exe devtools\smoke_start.py D:\dist\mesa
+```
+
+`MESA_SMOKE=0` hopper over den, og delbygg (`MESA_HELPERS`, `MESA_BUILD_MAIN=0`) kjører den ikke. Den viser at programmene starter, ikke at de virker.
+
+Så signaturene og versjonen:
+
 ```powershell
 Get-ChildItem D:\dist\mesa\*.exe, D:\dist\mesa\tools\*.exe | Get-AuthenticodeSignature | Format-Table Status, Path
 Select-String D:\dist\mesa\_internal\config.ini -Pattern 'mesa_version'
@@ -103,7 +114,7 @@ Resultatet er `D:\dist\MESA-<versjon>-setup.exe`. Det tok 8 minutter og 17 sekun
 
 Skriptet gjør dette:
 
-1. Leser versjonen fra `D:\dist\mesa\_internal\config.ini`, altså den bygget faktisk har.
+1. Leser versjonen fra `D:\dist\mesa\_internal\config.ini`, altså den bygget faktisk har, og stopper hvis `LICENSE.txt` mangler.
 2. Stopper hvis `mesa.exe` eller en hjelper mangler signatur. Et signert installasjonsprogram rundt usignerte programfiler flytter bare advarselen fra installasjonen til første start.
 3. Kjører Inno Setup med `devtools\mesa.iss`, som pakker hele `D:\dist\mesa` uendret. Oppsettet må bevares: `mesa.exe` finner hjelperne i `tools\` ved siden av seg.
 4. Lar Inno Setup signere avinstallasjonsprogrammet og installasjonsfilen gjennom samme signerer som bygget.
@@ -128,7 +139,7 @@ Ingen av de fire punktene er gjort ennå.
 ## Hva installasjonsprogrammet gjør hos brukeren
 
 - **Installerer per bruker,** uten administratorrettigheter, i `%LocalAppData%\Programs\MESA`.
-- **Viser lisensen** (GPL-3.0) og legger den i installasjonsmappen som `LICENSE.txt`.
+- **Viser lisensen** (GPL-3.0). `LICENSE.txt` og mappen `licenses\` følger med bygget og havner i installasjonsmappen.
 - **Lager snarvei** i Start-menyen, og på skrivebordet hvis brukeren krysser av.
 - **Erstatter forrige versjon.** `AppId` i `mesa.iss` er fast og må aldri endres: det er den som gjør at en ny versjon oppgraderer den gamle og ikke legger seg ved siden av.
 - **Lager ingen datamappe.** Det gjør MESA selv ved første start.
@@ -151,7 +162,8 @@ Ingen av de fire punktene er gjort ennå.
 - **Signaturen endrer filen.** Signer før en zip-fil eller installasjonsfil lages, ellers stemmer ikke kontrollsummene.
 - **De fem hjelperne er én-fil-programmer** som pakker ut usignerte biblioteker når de starter. Smart App Control kan stoppe det selv om exe-filen er signert. Det er ikke prøvd, og `MESA_SIGN=all` løser det ikke, siden bibliotekene ligger inne i exe-filen.
 - **Installasjonsfilen lages ikke av `build_all.py`.** Den er et eget steg til prøveinstallasjonen er gjort.
-- **`READ ME FIRST.txt` beskriver oppgradering fra zip** («Unzip a new version into a folder of its own»). Den følger med i installasjonsmappen og bør få en setning om installasjonsprogrammet før det tas i bruk.
+- **Tk er utelatt fra alle programmene.** Python 3.14.10 har Tcl/Tk 9, som PyInstaller ikke får med seg, og et bygg med Tk starter ikke (learning.md «A build that cannot start»). MESA bruker ikke Tk; ikke legg inn igjen en import som drar det med.
+- **Lisenstekstene samles ved hvert bygg** av `devtools\third_party_licenses.py`. Varsler bygget «No license text for», legg teksten i `devtools\license_texts\` og før pakken inn i skriptet.
 
 ## Dette skal aldri inn i repoet
 

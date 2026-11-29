@@ -67,6 +67,8 @@ def check_distribution(dist: Path, sign: bool) -> None:
     dist = Path(dist)
     if not (dist / "mesa.exe").is_file() or not (dist / "tools").is_dir():
         raise InstallerError(f"{dist} has no mesa.exe and tools folder: build first.")
+    if not (dist / "LICENSE.txt").is_file():
+        raise InstallerError(f"{dist} has no LICENSE.txt: MESA is not handed out without its license.")
     if sign:
         unsigned = sign_win.files_to_sign(dist)
         if unsigned:

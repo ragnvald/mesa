@@ -1786,6 +1786,44 @@ Noticed and left as they are: the Classification card and the asset editor's but
 at default window size; one AI description read the overlap count as a depth in kilometres;
 shapely 2.2 warns that `shapely.ops.transform` is deprecated.
 
+## 2026-11-29 — A build that did not start, the license made visible, 5.8.0 made ready
+
+The signed build made from `511ed01` passed every check and did not start: `mesa.exe` stopped on
+a missing Tcl data folder. The cause and the fix are in learning.md "A build that cannot start is
+not found by looking inside it". Tk is left out of the build, and the build now ends by starting
+all six programs on a desktop that is never shown (`devtools/smoke_start.py`). Run against the
+broken build it reported the error box; the first run on the new build failed only because it
+looked for "MESA" in a window titled "5.8.0", and passed when it looked for the version.
+
+The user asked for everything to be made ready for GitHub and Zenodo, and while that was going on
+said that it was not clear enough under which license MESA is. Decided by the user:
+GPL-3.0-or-later, Copyright (C) 2023-2026 Ragnvald Larsen, and the libraries' license texts in
+5.8.0. In place now: the About tab with a license window, `LICENSE.txt` and `licenses/` (83
+components) in the build, README, `READ ME FIRST.txt`, the user guide, the wiki and the release
+texts; the installer and the publishing script refuse a distribution without the license. Left
+open in plans.md A10: texts of some compiled libraries, the license of the hand-on web map's page,
+and the author's affiliation beside a personal copyright line.
+
+Also made: chapter 2 of the user guide is about 5.8, with a few statements corrected that were no
+longer true (current release "5.2", helper names that no longer exist); the upgrade text in the
+program folder covers the installer; `zenodo_release.py` takes the installer with `--setup`; the
+release notes and the Zenodo text, for Windows only since 5.8.0 has not been built on a Mac.
+
+The files, from one build of 2026-11-29 02:27: `MESA_580_win11_2026_11_29.zip`, 1 005 584 691
+bytes, 5 619 files, and `MESA-5.8.0-setup.exe`, 912 377 256 bytes, signed (5.7.1's zip was 1.50
+GB). The zip passed the publishing check, and unpacked to another folder its programs were validly
+signed and started. 224 tests pass. Nobody has used the build by hand, and the installer has not
+been run in this form.
+
+Later the same night both files went into a private Zenodo draft, `24640428`, a new version of
+`23481060` (DOI `10.5281/zenodo.24640428` reserved, nothing published). The parts of the upload
+were refused with 403; a first draft was deleted, and the files went up whole through the bucket
+at 1.4 MB/s, which `zenodo_release.py` now does by itself (learning.md "Zenodo refuses the parts
+but takes the file whole"). Zenodo's MD5 of both files equals the local one. 225 tests pass. The
+record id is filled into the release notes and the wiki, which is not pushed. No GitHub release is
+made, nothing is committed, and nothing was reported to mesa-server or mesa_demodata; the changed
+line figures concern whoever compares desktop results with theirs.
+
 ## 2026-11-29 — MESA 5.8.0 built, signed and notarised for macOS
 
 Built from `df6898f` with Developer ID and a secure timestamp; the bundle check passed. Apple
@@ -1820,3 +1858,12 @@ One thing is unexplained: after the first run from the button the app was no lon
 it was to be closed, some time after the pipeline had completed. No crash report was found, and a
 second run stayed open for four minutes. Still not done: a hands-on test, a Windows build from
 the same commit, Zenodo and the GitHub release.
+
+## 2026-11-29 (evening) — Merged with the Windows release work; the Mac image has to be made again
+
+The push of the Mac work was refused: seven commits made on the Windows machine were on GitHub.
+They were merged; only the appended notes in this file and learning.md conflicted. The macOS
+image described in the entry above was built from `638677f`, without these commits, so it has
+neither `LICENSE.txt` and `licenses/` nor the license window decided for 5.8.0, and it should not
+be published. The Windows build entry above predates `638677f` as well: its programs run the
+worker start-up order that commit corrects. 228 tests pass on the merged tree, 1 skipped.

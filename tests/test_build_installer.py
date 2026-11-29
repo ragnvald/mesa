@@ -17,6 +17,7 @@ from test_sign_win import _pe  # noqa: E402
 def _distribution(root: Path, version: str = "5.7.1", signed: bool = True) -> Path:
     _pe(root / "mesa.exe", signed)
     _pe(root / "tools" / "combined_map.exe", signed)
+    (root / "LICENSE.txt").write_text("GNU GENERAL PUBLIC LICENSE", encoding="utf-8")
     (root / "_internal").mkdir(parents=True)
     (root / "_internal" / "config.ini").write_text(
         f"[DEFAULT]\nmesa_version                    = {version}\n", encoding="utf-8")

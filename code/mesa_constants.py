@@ -12,6 +12,24 @@ Intentionally stdlib-only and side-effect-free.
 from __future__ import annotations
 
 # ---------------------------------------------------------------------------
+# Ownership and license (shown on the About tab and in the build)
+# ---------------------------------------------------------------------------
+
+COPYRIGHT_LINE = "Copyright (C) 2023-2026 Ragnvald Larsen"
+LICENSE_ID = "GPL-3.0-or-later"
+LICENSE_SHORT = ("MESA is free software under the GNU General Public License, version 3 or later. "
+                 "It comes with no warranty.")
+LICENSE_NOTICE = (
+    "MESA is free software: you can redistribute it and/or modify it under the terms of the GNU "
+    "General Public License as published by the Free Software Foundation, either version 3 of the "
+    "License, or (at your option) any later version.\n\n"
+    "MESA is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even "
+    "the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU "
+    "General Public License for more details."
+)
+SOURCE_URL = "https://github.com/ragnvald/mesa"
+
+# ---------------------------------------------------------------------------
 # Directories
 # ---------------------------------------------------------------------------
 
