@@ -1915,3 +1915,22 @@ or by hand.
 
 Noticed: the first-start window named `mesa.exe` on macOS too. Corrected afterwards at the user's
 request; the image above still has the old sentence.
+
+## 2026-11-29 (night, Windows) — Merged and pushed, the installer made again, release texts
+
+The Mac work, `607c4f7` to `a0a53b4`, arrived while the Windows work was being committed. Merged in
+`20f45b8`: where both sides had changed a line, the words on the two platforms were kept and the
+program's zip archive left out. Both user guides were rebuilt, with the same figures as on either
+side, and 238 tests passed. Pushed. The first rebuild stopped because the English guide was open in
+Word. The wiki's Installation page said macOS 14; it now says macOS 15 for 5.8.0 and macOS 26 for
+the published 5.7.1 (`cd643c3`, pushed).
+
+The program was built from `20f45b8` at 20:59, signed, and all six programs started.
+`MESA-5.8.0-setup.exe` was made at 21:05: 912 397 216 bytes, MD5
+`ca7ae4aad094dfe39a7d8a83605fce8a`, signed and timestamped, and not installed by anyone. It
+replaces the installer of 20:27.
+
+The release notes and the Zenodo text now name the installer as the only Windows download and
+carry the new file. Still to do: a hands-on test, a macOS build from `20f45b8` (the image from
+`d980eec` lacks the What's new box and the first-start window fix), the files in Zenodo draft
+`24640428`, and the GitHub release. Nothing was reported to mesa-server or mesa_demodata.
