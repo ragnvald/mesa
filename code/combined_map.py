@@ -359,7 +359,7 @@ class _Api:
         # with a geopandas spatial index) so repeated map clicks don't re-read parquet.
         self._fi_cache: dict = {}
 
-    def set_window(self, w):
+    def _set_window(self, w):
         self._window = w
 
     def save_png(self, data_url: str) -> dict:
@@ -1141,7 +1141,7 @@ class _Handler(BaseHTTPRequestHandler):
             pass
 
     def _html(self):
-        data = (HTML or "").encode("utf-8", errors="replace")
+        data = render_page(_BASE_DIR).encode("utf-8", errors="replace")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
@@ -1221,10 +1221,7 @@ HTML = r"""<!doctype html>
 <html><head><meta charset="utf-8">
 <title>MESA maps</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+__MESA_VENDOR_HEAD__
 <style>
   /* Aligned with the MESA PyQt main window: warm tan/parchment palette
      (bg #f3ecdf, buttons #e6dac2, accent #d9bd7d/#9b7c3d, text #3f3528/#5c4a2f). */
@@ -1487,6 +1484,8 @@ HTML = r"""<!doctype html>
 </div>
 <script>
   function api(){ return window.pywebview.api; }
+  // Every value from the project goes through esc() before it becomes HTML.
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   // Devtools hook: ?tab=seg&sort=<col> lets the screenshot tool open a tab and
   // pre-sort the Zones table so the feature is visible without OS-level clicks.
   // See devtools/capture_ui_active_batch.py.
@@ -1566,7 +1565,7 @@ HTML = r"""<!doctype html>
       segOverlay=L.geoJSON(fc, {
         style:function(f){ return {color:'#333',weight:0.6,fillColor:f.properties.fill,fillOpacity:opacity*0.9}; },
         onEachFeature:function(f,l){ var p=f.properties;
-          l.bindPopup('<b>'+(p.name||'line')+'</b> · seg '+p.seg+'<br>Sensitivity: '+(p.code||'–')+' ('+p.sens+')'); }
+          l.bindPopup('<b>'+esc(p.name||'line')+'</b> · seg '+esc(p.seg)+'<br>Sensitivity: '+esc(p.code||'–')+' ('+esc(p.sens)+')'); }
       }).addTo(maps.results);
       frameMap('results', segOverlay.getBounds());
     });
@@ -1630,23 +1629,22 @@ HTML = r"""<!doctype html>
     if(fiHighlight && fiHighlightMap){ try{ fiHighlightMap.removeLayer(fiHighlight); }catch(e){} }
     fiHighlight=null; fiHighlightMap=null;
   }
-  function fiEsc(s){ return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
-  function fiFmt(v){ return (typeof v==='number') ? v.toLocaleString(undefined,{maximumFractionDigits:3}) : fiEsc(v); }
+  function fiFmt(v){ return (typeof v==='number') ? v.toLocaleString(undefined,{maximumFractionDigits:3}) : esc(v); }
   function fiPopupHtml(info){
-    var h='<div style="min-width:140px"><div style="font-weight:600;font-size:13px;margin-bottom:1px">'+fiEsc(info.title||'Cell')+'</div>';
-    if(info.subtitle) h+='<div style="color:#777;font-size:11px;margin-bottom:5px">'+fiEsc(info.subtitle)+'</div>';
+    var h='<div style="min-width:140px"><div style="font-weight:600;font-size:13px;margin-bottom:1px">'+esc(info.title||'Cell')+'</div>';
+    if(info.subtitle) h+='<div style="color:#777;font-size:11px;margin-bottom:5px">'+esc(info.subtitle)+'</div>';
     var m=info.metrics||[];
     if(m.length){ h+='<table style="border-collapse:collapse;font-size:12px">';
       for(var i=0;i<m.length;i++){
-        h+='<tr><td style="padding:1px 10px 1px 0;color:#555;vertical-align:top">'+fiEsc(m[i].label)+
-           '</td><td style="padding:1px 0;text-align:right;font-weight:500">'+fiFmt(m[i].value)+(m[i].unit?(' '+fiEsc(m[i].unit)):'')+'</td></tr>';
+        h+='<tr><td style="padding:1px 10px 1px 0;color:#555;vertical-align:top">'+esc(m[i].label)+
+           '</td><td style="padding:1px 0;text-align:right;font-weight:500">'+fiFmt(m[i].value)+(m[i].unit?(' '+esc(m[i].unit)):'')+'</td></tr>';
       }
       h+='</table>'; }
     var a=info.assets||[];
     if(a.length){
       h+='<div style="margin-top:6px;color:#555;font-size:12px">Asset details:</div>'+
          '<ul style="margin:2px 0 0 0;padding-left:16px;font-size:12px">';
-      for(var j=0;j<a.length;j++){ h+='<li>'+fiEsc(a[j])+'</li>'; }
+      for(var j=0;j<a.length;j++){ h+='<li>'+esc(a[j])+'</li>'; }
       h+='</ul>';
     }
     h+='</div>'; return h;
@@ -1667,7 +1665,7 @@ HTML = r"""<!doctype html>
       else {
         fiClear();
         fiPopup=L.popup({maxWidth:240}).setLatLng(latlng)
-          .setContent('<div style="color:#777;font-size:11px">'+fiEsc((res&&res.error)||'No cell here.')+'</div>')
+          .setContent('<div style="color:#777;font-size:11px">'+esc((res&&res.error)||'No cell here.')+'</div>')
           .openOn(maps[mapKey]);
       }
     }).catch(function(){});
@@ -1726,8 +1724,8 @@ HTML = r"""<!doctype html>
         var lab=document.createElement('label');
         lab.dataset.gid=g.gid;
         var cnt=(g.count!=null)?(' ('+Number(g.count).toLocaleString()+')'):'';
-        lab.innerHTML='<input type="checkbox"><span class="sw" style="background:'+g.color+'"></span>'+
-                      g.label+'<span class="muted">'+cnt+'</span>';
+        lab.innerHTML='<input type="checkbox"><span class="sw" style="background:'+esc(g.color)+'"></span>'+
+                      esc(g.label)+'<span class="muted">'+cnt+'</span>';
         var cb=lab.querySelector('input');
         assetSwatches[g.gid]=lab.querySelector('.sw');
         cb.addEventListener('change', function(){ toggleAsset(g, this.checked, this); syncAssetAll(); });
@@ -1804,7 +1802,7 @@ HTML = r"""<!doctype html>
       }
       var lyr=L.geoJSON(fc, {
         style:function(){ return {color:'#444',weight:0.4,fillColor:g.color,fillOpacity:opacity*0.9}; },
-        onEachFeature:function(f,l){ l.bindPopup('<b>'+g.label+'</b><br>id '+(f.properties.id||''));
+        onEachFeature:function(f,l){ l.bindPopup('<b>'+esc(g.label)+'</b><br>id '+esc(f.properties.id||''));
           l.on('mouseover', function(){ try{ this.setStyle({weight:2.5,color:'#1d4ed8'}); if(this.bringToFront) this.bringToFront(); }catch(e){} });
           l.on('mouseout', function(){ try{ this.setStyle({color:'#444',weight:0.4,fillColor:g.color,fillOpacity:opacity*0.9}); }catch(e){} }); }
       }).addTo(maps.asset);
@@ -1854,7 +1852,7 @@ HTML = r"""<!doctype html>
       resFitGroup=group;
     }
     var d=KIND_DESC[suf]||'';
-    document.getElementById('resMsg').innerHTML='<b>'+info.label+'</b> — '+group+(d?('<br>'+d):'')+
+    document.getElementById('resMsg').innerHTML='<b>'+esc(info.label)+'</b> — '+esc(group)+(d?('<br>'+d):'')+
       '<br><span class="muted">Click a cell to identify it.</span>';
   }
   function setResKinds(group){
@@ -1864,7 +1862,7 @@ HTML = r"""<!doctype html>
     if(!avail.length){ box.innerHTML='<span class="muted">no layers</span>'; return; }
     avail.forEach(function(k,i){
       var lab=document.createElement('label'); lab.style.display='block'; lab.style.margin='2px 0';
-      lab.innerHTML='<input type="radio" name="reskind" value="'+k+'" '+(i===0?'checked':'')+'> '+kinds[k].label;
+      lab.innerHTML='<input type="radio" name="reskind" value="'+k+'" '+(i===0?'checked':'')+'> '+esc(kinds[k].label);
       box.appendChild(lab);
     });
     var layerOn=document.getElementById('resLayerChk').checked;
@@ -1885,8 +1883,8 @@ HTML = r"""<!doctype html>
       var h='<table><thead><tr><th></th><th>Code</th><th>Description</th><th>Area km²</th><th>Share</th></tr></thead><tbody>';
       for(var i=0;i<labels.length;i++){
         var p = total>0 ? (values[i]/total*100) : 0;
-        h+='<tr><td><span class="sw" style="background:'+(colors[i]||'#999')+'"></span></td><td>'+labels[i]+
-           '</td><td>'+(descs[i]||'')+'</td><td>'+_km2(values[i])+'</td><td>'+p.toFixed(1)+'%</td></tr>';
+        h+='<tr><td><span class="sw" style="background:'+esc(colors[i]||'#999')+'"></span></td><td>'+esc(labels[i])+
+           '</td><td>'+esc(descs[i]||'')+'</td><td>'+_km2(values[i])+'</td><td>'+p.toFixed(1)+'%</td></tr>';
       }
       h+='</tbody><tfoot><tr><td></td><td></td><td>Total</td><td>'+_km2(total)+'</td><td>100%</td></tr></tfoot></table>';
       tableEl.innerHTML=h;
@@ -1974,8 +1972,8 @@ HTML = r"""<!doctype html>
     leg.appendChild(hd);
     rows.forEach(function(z){
       var d=document.createElement('div'); d.className='legrow';
-      d.innerHTML='<span class="sw" style="background:'+z.fill+'"></span>'+
-                  '<span class="leglbl" title="'+z.zone+'">'+z.zone+'</span>'+
+      d.innerHTML='<span class="sw" style="background:'+esc(z.fill)+'"></span>'+
+                  '<span class="leglbl" title="'+esc(z.zone)+'">'+esc(z.zone)+'</span>'+
                   (segCatBar(z.zone)||'<span></span>')+
                   areaBar(z.total_area_km2, maxArea);
       leg.appendChild(d);
@@ -1995,7 +1993,7 @@ HTML = r"""<!doctype html>
     var rows=sortedSegZones();
     rows.forEach(function(z){
       var tr=document.createElement('tr');
-      tr.innerHTML='<td>'+z.zone+'</td><td>'+fmt(z.total_area_km2,2)+'</td><td>'+fmt(z.n_polygons,0)+'</td><td>'+fmt(z.sens_mean,1)+'</td><td>'+fmt(z.mean_n_assets,1)+'</td>';
+      tr.innerHTML='<td>'+esc(z.zone)+'</td><td>'+fmt(z.total_area_km2,2)+'</td><td>'+fmt(z.n_polygons,0)+'</td><td>'+fmt(z.sens_mean,1)+'</td><td>'+fmt(z.mean_n_assets,1)+'</td>';
       tb.appendChild(tr);
     });
     document.querySelectorAll('#segZones thead th').forEach(function(th){
@@ -2031,19 +2029,19 @@ HTML = r"""<!doctype html>
       // fitBounds against a 0-sized map yields the wrong zoom.
       frameMap('seg', b);
     }
-    setMsg('Raster tiles ('+info.name+'). <span class="muted">Click a cell to identify it.</span>');
+    setMsg('Raster tiles ('+esc(info.name)+'). <span class="muted">Click a cell to identify it.</span>');
     api().seg_panel(level, mode).then(function(p){ renderPanel(p.zones||[]); });
   }
 
   function renderVector(res){
     clearSegLayers();
-    if(res.error){ setMsg(res.error); return; }
+    if(res.error){ setMsg(esc(res.error)); return; }
     if(res.too_large){ setMsg('Level too large for the vector fallback (~'+Number(res.cells).toLocaleString()+
        ' cells). Run the Tiles stage to generate segmentation MBTiles for this level.'); return; }
     var gj=L.geoJSON(res.geojson, {
       style:function(f){ return {fillColor:f.properties.fill,color:'#666',weight:0.4,fillOpacity:opacity*0.9}; },
       onEachFeature:function(f,lyr){ var p=f.properties;
-        lyr.bindPopup('<b>'+p.zone+'</b><br>Area: '+fmt(p.total_area_km2,2)+' km²<br>Cells: '+fmt(p.n_polygons,0)+
+        lyr.bindPopup('<b>'+esc(p.zone)+'</b><br>Area: '+fmt(p.total_area_km2,2)+' km²<br>Cells: '+fmt(p.n_polygons,0)+
                       '<br>Mean sensitivity: '+fmt(p.sens_mean,2)+'<br>Mean # assets: '+fmt(p.mean_n_assets,1)); }
     });
     segVecGj=gj; segVec.addLayer(gj);
@@ -2055,7 +2053,7 @@ HTML = r"""<!doctype html>
   function loadVector(level, mode){
     var n=segCells[level]||0;
     if(n>HARD_CAP){ clearSegLayers();
-      setMsg('Level "'+level+'" has ~'+n.toLocaleString()+' cells — too large for the on-the-fly vector view. '+
+      setMsg('Level "'+esc(level)+'" has ~'+n.toLocaleString()+' cells — too large for the on-the-fly vector view. '+
              'Run the Tiles stage to generate segmentation MBTiles for it.'); renderPanel([]); return; }
     api().seg_needs_build(level,mode).then(function(needs){
       if(needs && n>WARN_CELLS){ if(!confirm('Level "'+level+'" has ~'+n.toLocaleString()+
@@ -2079,7 +2077,7 @@ HTML = r"""<!doctype html>
       var box=document.getElementById('segModes'); box.innerHTML='';
       modes.forEach(function(m,i){
         var lab=document.createElement('label'); lab.style.marginRight='10px';
-        lab.innerHTML='<input type="radio" name="segmode" value="'+m+'" '+(i===0?'checked':'')+'> '+(m==='signatures'?'Signatures':'Clusters');
+        lab.innerHTML='<input type="radio" name="segmode" value="'+esc(m)+'" '+(i===0?'checked':'')+'> '+(m==='signatures'?'Signatures':'Clusters');
         box.appendChild(lab);
       });
       box.querySelectorAll('input[name=segmode]').forEach(function(r){
@@ -2120,7 +2118,7 @@ HTML = r"""<!doctype html>
       if(res && res.ok && res.info){
         var info=res.info, m=info.metrics||[], extra='';
         for(var i=0;i<m.length;i++){ if(String(m[i].label||'').indexOf('Certainty')===0){ extra=' · '+m[i].value; break; } }
-        h.innerHTML='<b>'+fiEsc(info.title||'Type')+'</b><span class="muted">'+fiEsc(extra)+'</span>';
+        h.innerHTML='<b>'+esc(info.title||'Type')+'</b><span class="muted">'+esc(extra)+'</span>';
         h.style.display='block';
         if(classHoverHL){ try{ maps.class.removeLayer(classHoverHL); }catch(e){} classHoverHL=null; }
         if(info.geometry){ try{ classHoverHL=L.geoJSON(info.geometry,{interactive:false,
@@ -2156,7 +2154,7 @@ HTML = r"""<!doctype html>
       frameMap('class', b);
     }
     var note=certainty ? '' : ' (Certainty needs a Tiles re-run)';
-    classMsg('<b>'+(layer||'')+'</b> · raster view'+note+'; hover a cell to identify it.');
+    classMsg('<b>'+esc(layer||'')+'</b> · raster view'+note+'; hover a cell to identify it.');
   }
   function sortedClassProfile(){
     var rows=classProfileData.slice();
@@ -2187,8 +2185,8 @@ HTML = r"""<!doctype html>
     leg.appendChild(hd);
     rows.forEach(function(p){
       var d=document.createElement('div'); d.className='legrow';
-      d.innerHTML='<span class="sw" style="background:'+(p.fill||'#cccccc')+'"></span>'+
-                  '<span class="leglbl" title="'+(p.cluster_label||'')+'">'+(p.cluster_label||'')+'</span>'+
+      d.innerHTML='<span class="sw" style="background:'+esc(p.fill||'#cccccc')+'"></span>'+
+                  '<span class="leglbl" title="'+esc(p.cluster_label||'')+'">'+esc(p.cluster_label||'')+'</span>'+
                   areaBar(p.total_area_km2, maxArea);
       leg.appendChild(d);
     });
@@ -2213,9 +2211,9 @@ HTML = r"""<!doctype html>
     var rows=sortedClassProfile();
     rows.forEach(function(p){
       var tr=document.createElement('tr');
-      tr.innerHTML='<td>'+p.cluster_label+'</td><td>'+fmt(p.total_area_km2,2)+'</td><td>'+fmt(p.n_polygons,0)+
+      tr.innerHTML='<td>'+esc(p.cluster_label)+'</td><td>'+fmt(p.total_area_km2,2)+'</td><td>'+fmt(p.n_polygons,0)+
                    '</td><td>'+fmt(p.mean_importance,1)+'</td><td>'+fmt(p.mean_susceptibility,1)+'</td><td>'+fmt(p.mean_coverage_index,1)+
-                   '</td><td style="text-align:left">'+(p.top_asset_groups||'')+'</td>';
+                   '</td><td style="text-align:left">'+esc(p.top_asset_groups||'')+'</td>';
       tb.appendChild(tr);
     });
     document.querySelectorAll('#classTable thead th').forEach(function(th){
@@ -2243,7 +2241,7 @@ HTML = r"""<!doctype html>
     classRunId=run.run_id; classLayer=run.layer||null;
     api().segmv_layer(run.run_id, run.layer||null).then(function(res){
       classSetLoading(false);
-      if(!res || res.error){ classMsg((res&&res.error)||'Could not load results.'); renderClassPanel([],[]); return; }
+      if(!res || res.error){ classMsg(esc((res&&res.error)||'Could not load results.')); renderClassPanel([],[]); return; }
       classLayer=res.layer||null;
       // cluster_id -> "Top asset groups", so a cell popup can name what its type
       // is made of. The value is per type, and only the profile rows carry it.
@@ -2260,22 +2258,22 @@ HTML = r"""<!doctype html>
         onEachFeature:function(f,lyr){ var p=f.properties;
           var pm=(p.p_max==null)?'–':(Math.round(p.p_max*100)+'%');
           // Hover tooltip + outline highlight (mouseover) + click popup for the full detail.
-          lyr.bindTooltip((p.cluster_label||'type')+' · '+pm, {sticky:true, direction:'top', opacity:0.92});
+          lyr.bindTooltip(esc(p.cluster_label||'type')+' · '+pm, {sticky:true, direction:'top', opacity:0.92});
           lyr.on('mouseover', function(){ try{ this.setStyle({weight:2.5,color:'#1d4ed8'}); if(this.bringToFront) this.bringToFront(); }catch(e){} });
           lyr.on('mouseout', function(){ try{ this.setStyle(classStyle(f)); }catch(e){} });
           // top_asset_groups is a per-TYPE attribute, looked up from the profile
           // rows in this same response. The bins say how sensitive the type is;
           // this says what it is made of.
           var tag=classTopAssets[p.cluster_id];
-          lyr.bindPopup('<b>'+(p.cluster_label||'type')+'</b><br>Cell: '+(p.code||'')+
+          lyr.bindPopup('<b>'+esc(p.cluster_label||'type')+'</b><br>Cell: '+esc(p.code||'')+
                         '<br>Certainty (p_max): '+pm+
-                        '<br>Coverage (overlaps): '+(p.coverage_index==null?'–':p.coverage_index)+
-                        '<br>Top (imp×sus) bins: '+(p.top_bins||'–')+
-                        (tag?('<br>Top asset groups: '+tag):'')); }
+                        '<br>Coverage (overlaps): '+esc(p.coverage_index==null?'–':p.coverage_index)+
+                        '<br>Top (imp×sus) bins: '+esc(p.top_bins||'–')+
+                        (tag?('<br>Top asset groups: '+esc(tag)):'')); }
       });
       classVecGj=gj; classVec.addLayer(gj);
       frameMap('class', gj.getBounds());
-      classMsg(res.layer ? ('<b>'+res.layer+'</b> · click a polygon to identify it.') : 'Click a polygon to identify it.');
+      classMsg(res.layer ? ('<b>'+esc(res.layer)+'</b> · click a polygon to identify it.') : 'Click a polygon to identify it.');
       renderClassPanel(res.legend||[], res.profile||[]);
     });
   }
@@ -2318,6 +2316,16 @@ HTML = r"""<!doctype html>
 </body></html>"""
 
 
+def render_page(base: Path) -> str:
+    """The map page with its libraries inlined: no script comes from the network."""
+    head = [
+        mesa_shared.leaflet_bundle(base, include_draw=False, offline_banner=False).head_block,
+        mesa_shared.vendored_script("html2canvas", "html2canvas.min.js", base),
+        mesa_shared.vendored_script("chartjs", "chart.umd.js", base),
+    ]
+    return HTML.replace("__MESA_VENDOR_HEAD__", "\n".join(head))
+
+
 def run(base: str | None = None) -> None:
     global _BASE_DIR
     if webview is None:
@@ -2335,12 +2343,12 @@ def run(base: str | None = None) -> None:
     window = webview.create_window(
         title="MESA maps (Assets / Overview / Segmentation / Classifications)",
         url=url,
-        js_api=api,
         width=1360, height=860, resizable=True,
         on_top=True,
     )
     mesa_shared.release_on_top_when_shown(window)
-    api.set_window(window)
+    api._set_window(window)
+    mesa_shared.expose_bridge(window, api)
     # No gui= override → cross-platform (Cocoa on macOS, EdgeChromium on Windows).
     webview.start(debug=False)
 

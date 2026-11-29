@@ -776,27 +776,36 @@ class LeafletBundle:
         self.body_open = body_open
 
 
-def _vendor_leaflet_dir(base_dir: Optional[Path] = None) -> Path:
-    """Resolve the vendored Leaflet folder, searching common layouts."""
-    candidates: list[Path] = []
-    if base_dir is not None:
-        candidates.append(Path(base_dir) / "system_resources" / "vendor" / "leaflet")
-    here = Path(__file__).resolve().parent
-    candidates.extend([
-        here.parent / "system_resources" / "vendor" / "leaflet",
-        here / "system_resources" / "vendor" / "leaflet",
-    ])
+def vendor_dir(library: str, filename: str, base_dir: Optional[Path] = None) -> Path:
+    """The folder holding a vendored web library, the program's own copy first.
+
+    These scripts run inside MESA's windows, so they come from the program. The
+    data folder's system_resources is the copy seeded on a first start: never
+    updated, so after an upgrade it lacks newer libraries. It is searched last.
+    """
+    roots: list[Path] = []
     if getattr(sys, "frozen", False):
         exe_dir = Path(sys.executable).resolve().parent
-        candidates.extend([
-            exe_dir / "system_resources" / "vendor" / "leaflet",
-            exe_dir.parent / "system_resources" / "vendor" / "leaflet",
-        ])
+        if getattr(sys, "_MEIPASS", ""):
+            roots.append(Path(sys._MEIPASS))
+        # A helper in tools/ finds the program's templates in ../_internal.
+        roots.extend([exe_dir / "_internal", exe_dir.parent / "_internal", exe_dir, exe_dir.parent])
+    here = Path(__file__).resolve().parent
+    roots.extend([here.parent, here])
+    if base_dir is not None:
+        roots.append(Path(base_dir))
+    candidates = [root / "system_resources" / "vendor" / library for root in roots]
     for cand in candidates:
-        if cand.is_dir() and (cand / "leaflet.js").is_file():
+        if (cand / filename).is_file():
             return cand
     # Fallback to the first candidate so the FileNotFoundError below names a useful path.
     return candidates[0]
+
+
+def vendored_script(library: str, filename: str, base_dir: Optional[Path] = None) -> str:
+    """A vendored script as an inline <script> block."""
+    text = (vendor_dir(library, filename, base_dir) / filename).read_text(encoding="utf-8")
+    return f"<script>\n{text}\n</script>"
 
 
 def _inline_css_images(css_text: str, images_dir: Path) -> str:
@@ -820,18 +829,20 @@ def _inline_css_images(css_text: str, images_dir: Path) -> str:
     return pattern.sub(_repl, css_text)
 
 
-def leaflet_bundle(base_dir: Optional[Path] = None, *, include_draw: bool = True) -> LeafletBundle:
-    """Return inline-ready Leaflet assets, cached per (base_dir, include_draw).
+def leaflet_bundle(base_dir: Optional[Path] = None, *, include_draw: bool = True,
+                   offline_banner: bool = True) -> LeafletBundle:
+    """Return inline-ready Leaflet assets, cached per argument set.
 
     Pass ``include_draw=False`` for views that don't need the line/polygon
-    editing controls — saves ~70 KB of inlined JS.
+    editing controls — saves ~70 KB of inlined JS. ``offline_banner=False`` is
+    for views whose map tiles are not cached, so the banner's text would be wrong.
     """
-    cache_key = f"{base_dir or ''}|{int(include_draw)}"
+    cache_key = f"{base_dir or ''}|{int(include_draw)}|{int(offline_banner)}"
     cached = _LEAFLET_BUNDLE_CACHE.get(cache_key)
     if cached is not None:
         return cached
 
-    vendor = _vendor_leaflet_dir(base_dir)
+    vendor = vendor_dir("leaflet", "leaflet.js", base_dir)
     images = vendor / "images"
 
     leaflet_css = _inline_css_images((vendor / "leaflet.css").read_text(encoding="utf-8"), images)
@@ -892,10 +903,28 @@ body.mesa-has-offline-banner { padding-top: 28px; }
 </script>
 """.strip()
 
+    if not offline_banner:
+        head_parts.remove(banner_css)
+        banner_script = banner_html = ""
     head_block = "\n".join(head_parts + script_parts + [banner_script])
     bundle = LeafletBundle(head_block=head_block, body_open=banner_html)
     _LEAFLET_BUNDLE_CACHE[cache_key] = bundle
     return bundle
+
+
+# ---------------------------------------------------------------------------
+# Windows built on web pages
+# ---------------------------------------------------------------------------
+def expose_bridge(window, api) -> None:
+    """Give the page api's public methods, by name, and nothing else.
+
+    Create the window without js_api: pywebview 6.2.1 follows any dotted name the
+    page sends through that object, beyond the methods it offers. See learning.md
+    "Data in a web view is code unless it is escaped".
+    """
+    import inspect
+    window.expose(*[member for name, member in inspect.getmembers(api)
+                    if not name.startswith("_") and (inspect.ismethod(member) or inspect.isfunction(member))])
 
 
 # ---------------------------------------------------------------------------

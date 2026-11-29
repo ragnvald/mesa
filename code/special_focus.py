@@ -125,7 +125,7 @@ def _build_payload(html_const: str, osm_proxy, base_dir, cfg, ns: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Combined bridge: a tiny host api (tabs/exit) + namespaced wrappers for each
+# Combined bridge: the host page's exit + namespaced wrappers for each
 # app's public bridge methods, registered via window.expose.
 # ---------------------------------------------------------------------------
 def _host_exit(*_args, **_kwargs):
@@ -136,11 +136,6 @@ def _host_exit(*_args, **_kwargs):
         import os
         os._exit(0)
     return {"ok": True}
-
-
-class _HostApi:
-    def host_exit(self):
-        return _host_exit()
 
 
 def _namespaced_wrappers(instance, ns: str) -> list:
@@ -304,12 +299,12 @@ def run(base: str | None = None) -> None:
     window = webview.create_window(
         title="MESA — Special focus (Lines / Study areas)",
         url=url,
-        js_api=_HostApi(),
         width=1180, height=780, resizable=True,
         on_top=True,
     )
     mesa_shared.release_on_top_when_shown(window)
-    # Register the two apps' bridges under namespaced names.
+    # The host page's one function, and the two apps' bridges under namespaced names.
+    window.expose(_forward(_host_exit, "host_exit"))
     window.expose(*_namespaced_wrappers(lines_api, "lines"))
     window.expose(*_namespaced_wrappers(analysis_api, "analysis"))
     mesa_shared.guard_unsaved_on_close(window, lambda: [

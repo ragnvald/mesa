@@ -12,7 +12,6 @@ import json
 import math
 import os
 import shutil
-import sys
 from pathlib import Path
 from typing import Callable
 
@@ -32,15 +31,11 @@ CONCEPT_DOI_URL = "https://doi.org/10.5281/zenodo.10775727"
 
 
 def _vendor_deckgl_dir(base_dir: Path) -> Path:
-    here = Path(__file__).resolve().parent
-    roots = [Path(base_dir), here.parent, here]
-    if getattr(sys, "frozen", False):
-        roots[:0] = [Path(getattr(sys, "_MEIPASS", "")), Path(sys.executable).resolve().parent]
-    for root in roots:
-        cand = root / "system_resources" / "vendor" / "deckgl"
-        if (cand / "deck.gl.min.js").is_file():
-            return cand
-    raise FileNotFoundError("system_resources/vendor/deckgl/deck.gl.min.js not found")
+    from mesa_shared import vendor_dir
+    cand = vendor_dir("deckgl", "deck.gl.min.js", base_dir)
+    if not (cand / "deck.gl.min.js").is_file():
+        raise FileNotFoundError("system_resources/vendor/deckgl/deck.gl.min.js not found")
+    return cand
 
 
 def _read_classes(base_dir: Path) -> dict[str, dict[str, str]]:
@@ -365,7 +360,7 @@ _VIEW_HTML = r"""<!doctype html>
   function rgb(hex) { var h = hex.replace("#", ""); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; }
   var colour = {}; CODES.forEach(function (c) { colour[c] = rgb(classes[c].colour); });
   el("legend").innerHTML = CODES.map(function (c) {
-    return '<div><span style="background:' + classes[c].colour + '"></span>' + c + ' &nbsp;' + classes[c].description + '</div>';
+    return '<div><span style="background:' + esc(classes[c].colour) + '"></span>' + c + ' &nbsp;' + esc(classes[c].description) + '</div>';
   }).join("");
 
   var rank = { A: 5, B: 4, C: 3, D: 2, E: 1 };
@@ -389,13 +384,13 @@ _VIEW_HTML = r"""<!doctype html>
   var home = { longitude: fit.longitude, latitude: fit.latitude - (b[3] - b[1]) * 0.1, zoom: fit.zoom + 0.2, pitch: 55, bearing: -20 };
   var view = Object.assign({}, home), scale = 1, is3d = true, spinning = false;
 
-  var foot = 'Made with <a href="' + meta.doi + '" target="_blank" rel="noopener">MESA ' + (meta.mesa_version || "") + '</a>'
+  var foot = 'Made with <a href="' + esc(meta.doi) + '" target="_blank" rel="noopener">MESA ' + esc(meta.mesa_version || "") + '</a>'
     + ' &middot; Background &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
-  if (S.credit) foot = S.credit.replace(/</g, "&lt;") + " &middot; " + foot;
+  if (S.credit) foot = esc(S.credit) + " &middot; " + foot;
   el("foot").innerHTML = foot;
 
   function fmtArea(m2) { return m2 >= 1e6 ? (m2 / 1e6).toLocaleString("en", { maximumFractionDigits: 1 }) + " km²" : Math.round(m2).toLocaleString("en") + " m²"; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   var BASE = window.MESA_BASEMAP || [];
   if (!BASE.length) el("offline").style.display = "block";
@@ -434,9 +429,9 @@ _VIEW_HTML = r"""<!doctype html>
     onHover: function (info) {
       var d = info.object;
       if (!d) { tip.style.display = "none"; return; }
-      tip.innerHTML = '<b>Sensitivity ' + d.s + ': ' + esc(classes[d.s].description) + '</b><br>'
-        + 'Importance: ' + (d.i == null ? "n/a" : d.i) + '<br>'
-        + 'Asset groups: ' + d.g + (d.n ? ' <span style="opacity:0.8">(' + esc(d.n) + ')</span>' : '') + '<br>'
+      tip.innerHTML = '<b>Sensitivity ' + esc(d.s) + ': ' + esc(classes[d.s].description) + '</b><br>'
+        + 'Importance: ' + (d.i == null ? "n/a" : esc(d.i)) + '<br>'
+        + 'Asset groups: ' + esc(d.g) + (d.n ? ' <span style="opacity:0.8">(' + esc(d.n) + ')</span>' : '') + '<br>'
         + 'Area: ' + fmtArea(d.a);
       tip.style.left = (info.x + 14) + "px"; tip.style.top = (info.y + 14) + "px"; tip.style.display = "block";
     }

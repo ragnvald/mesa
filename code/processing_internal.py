@@ -4293,6 +4293,9 @@ function init(){
   }
 }
 
+// Every value from the status file goes through esc() before it becomes HTML.
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
 function safeSetFacts(text){
   try{
     var f = document.getElementById('facts');
@@ -4369,7 +4372,7 @@ function render(status){
       const r = L.rectangle(b, styleFor(c.state));
       const human = ({running:'intersecting', intersected:'intersected, awaiting sensitivity', done:'computed'})[c.state] || 'queued';
       const nrows = (c.n!=null && isFinite(Number(c.n))) ? String(c.n) : '';
-      const tip = `Cell #${String(c.id ?? '')}<br>State: <b>${human}</b>${nrows ? ('<br>Rows: '+nrows) : ''}`;
+      const tip = `Cell #${esc(c.id)}<br>State: <b>${esc(human)}</b>${nrows ? ('<br>Rows: '+esc(nrows)) : ''}`;
       try { r.bindTooltip(tip, {sticky:true}); } catch(_){}
       try { r.addTo(GROUP); } catch(_){}
     }
@@ -4449,23 +4452,17 @@ def _map_process_entry(status_path_str: str):
     try:
         from mesa_shared import leaflet_bundle
         bundle = leaflet_bundle(base_dir(), include_draw=False)
-        head_block = bundle.head_block
-        body_open = bundle.body_open
     except Exception as exc:
         try:
-            log_to_gui(None, f"[Minimap] leaflet_bundle failed, falling back to CDN: {exc}")
+            log_to_gui(None, f"[Minimap] The bundled Leaflet files could not be read: {exc}")
         except Exception:
             pass
-        head_block = (
-            '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">'
-            '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>'
-        )
-        body_open = ""
+        return
 
     html = (
         MAP_HTML
-        .replace("__MESA_LEAFLET_HEAD__", head_block)
-        .replace("__MESA_LEAFLET_BODY_OPEN__", body_open)
+        .replace("__MESA_LEAFLET_HEAD__", bundle.head_block)
+        .replace("__MESA_LEAFLET_BODY_OPEN__", bundle.body_open)
         .replace("__TILE_URL__", tile_url)
     )
 
@@ -4481,7 +4478,9 @@ def _map_process_entry(status_path_str: str):
 
     api = MapApi(Path(status_path_str))
     try:
-        webview.create_window(title="Minimap — chunks", html=html, js_api=api, width=600, height=600)
+        from mesa_shared import expose_bridge
+        window = webview.create_window(title="Minimap — chunks", html=html, width=600, height=600)
+        expose_bridge(window, api)
     except Exception as exc:
         try:
             log_to_gui(None, f"[Minimap] create_window failed: {exc}")

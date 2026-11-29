@@ -14,6 +14,7 @@ from mesa_shared import (
     find_base_dir as resolve_base_dir,
     leaflet_bundle,
     choose_primary_geocode,
+    expose_bridge,
     mesa_version_label,
     read_config,
     parquet_dir,
@@ -1467,6 +1468,9 @@ const BASEMAPS = {
     options: { attribution: 'Tiles &copy; Esri' }
   }
 };
+// Every value from the project goes through esc() before it becomes HTML.
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
 const statusText = (msg, cls='') => {
   const el = document.getElementById('statusText');
   el.textContent = msg || '';
@@ -1600,7 +1604,7 @@ function renderAnalysisLayer(){
       const area = props.analysis_area_m2 != null ? ((props.analysis_area_m2 / 1e6).toFixed(2) + ' km^2') : '';
       const lines = [name, code, area].filter(Boolean);
       if(lines.length){
-        layer.bindTooltip(lines.join('<br>'), {direction:'top'});
+        layer.bindTooltip(lines.map(esc).join('<br>'), {direction:'top'});
       }
     }
   });
@@ -1673,7 +1677,7 @@ function addGridLayer(features){
     onEachFeature: (feature, layer) => {
       const label = feature?.properties?.label;
       if(label){
-        layer.bindTooltip(String(label), {permanent:false, direction:'center', className:'grid-label'});
+        layer.bindTooltip(esc(label), {permanent:false, direction:'center', className:'grid-label'});
       }
     }
   });
@@ -1999,10 +2003,10 @@ function handleAnalysisResult(result){
 
   const flatInfo = result.flat_rows != null ? `${result.flat_rows} flat rows` : 'flat rows unknown';
   const stackedInfo = result.stacked_rows != null ? `${result.stacked_rows} stacked rows` : 'stacked rows unknown';
-  let html = `<strong>Analysis completed.</strong> Geocode: ${result.analysis_geocode || '-'}<br>`;
-  if(result.flat_path){ html += `<span>Flat table: <code>${result.flat_path}</code></span><br>`; }
-  if(result.stacked_path){ html += `<span>Stacked table: <code>${result.stacked_path}</code></span><br>`; }
-  html += `<span>${flatInfo}, ${stackedInfo}</span>`;
+  let html = `<strong>Analysis completed.</strong> Geocode: ${esc(result.analysis_geocode || '-')}<br>`;
+  if(result.flat_path){ html += `<span>Flat table: <code>${esc(result.flat_path)}</code></span><br>`; }
+  if(result.stacked_path){ html += `<span>Stacked table: <code>${esc(result.stacked_path)}</code></span><br>`; }
+  html += `<span>${esc(flatInfo)}, ${esc(stackedInfo)}</span>`;
 
   if(Array.isArray(result.summary) && result.summary.length){
     const items = result.summary.map(item => {
@@ -2010,7 +2014,7 @@ function handleAnalysisResult(result){
       const area = item.area_sqkm || '-';
       const flatRows = item.flat_rows != null ? item.flat_rows : 0;
       const stackedRows = item.stacked_rows != null ? item.stacked_rows : 0;
-      return `<li>${title}: area ${area}, flat ${flatRows}, stacked ${stackedRows}</li>`;
+      return `<li>${esc(title)}: area ${esc(area)}, flat ${esc(flatRows)}, stacked ${esc(stackedRows)}</li>`;
     }).join('');
     html += `<ul>${items}</ul>`;
   }
@@ -2038,9 +2042,9 @@ function updateActionButtons(){
 
 function listItemHtml(rec){
   return `
-    <div class="title">${rec.title || rec.id}</div>
-    <div class="meta">ID: ${rec.id}&nbsp;&mdash;&nbsp;Created: ${rec.created_at?.substring(0,16) || ''}</div>
-    <div class="meta">${rec.notes ? rec.notes : ''}</div>
+    <div class="title">${esc(rec.title || rec.id)}</div>
+    <div class="meta">ID: ${esc(rec.id)}&nbsp;&mdash;&nbsp;Created: ${esc(rec.created_at?.substring(0,16))}</div>
+    <div class="meta">${esc(rec.notes)}</div>
   `;
 }
 
@@ -2669,12 +2673,12 @@ def main(argv: Optional[List[str]] = None) -> None:
     window = webview.create_window(
         title="MESA Area Analysis",
         html=html_payload,
-        js_api=api,
         width=1080,
         height=680,
         resizable=True,
         on_top=True,
     )
+    expose_bridge(window, api)
     release_on_top_when_shown(window)
     guard_unsaved_on_close(window, lambda: ["Study areas"] if api._is_dirty() else [])
     webview.start(debug=False)
