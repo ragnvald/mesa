@@ -152,9 +152,50 @@ never.
 - **State:** done in code 2026-10-11 — both tabs stage edits and write on Save, share one
   layout, and the report and Compare study areas say when a study area was edited after its
   analysis ran (`4e0877c`, `bbb14de`, `ba6c813`, `5530c7d`, `39da1a0`).
-- **To do:** click through the real window once (close prompt on X and Exit with unsaved edits
-  on each tab); wiki text and the two screenshots.
+- **Exit fixed 2026-11-29:** it had never reached the prompt (learning.md "Exit must take the
+  same way out as the X"). Cancel and OK tried in hidden windows with the answer supplied.
+- **To do:** see the real dialog once (X and Exit with unsaved edits on each tab), on the Mac
+  too; wiki text and the two screenshots.
 - **Refs:** `devtools/docs/SPECIAL_FOCUS_REDESIGN_PLAN.md`.
+
+### A7. Security update — for 5.8
+
+- **State:** committed and pushed 2026-11-29. Not built, not released.
+- **Done:** pillow, certifi, urllib3, geopy and setuptools raised (2026-11-27); Pillow reads only
+  PNG and JPEG. Web windows escape all data, expose named functions only and load no script from
+  the network. Python 3.14.10, pyogrio 0.13.0, rasterio 1.5.1, shapely 2.2.0, pyproj 3.8.0.
+  `PySide6_Essentials` only (no Qt WebEngine). The build scripts refuse an older Python, a package
+  that was left out, a Qt that does not load and anything differing from the pins.
+- **Checked:** 202 tests; `pip-audit` clean (62 and 79 packages); real hidden windows; processing
+  from raw input compared old against new (2026-11-29 in history.md).
+
+Left:
+
+1. A full signed build: look inside for the Pillow version and no Qt6WebEngine DLL, and try the
+   windows, the basemaps in the editors and GeoNode publishing.
+2. On the Mac: Python 3.14.10, the two pip commands in `devtools/MAC_BUILD.md`, tests, build,
+   and Exit and X with an unsaved edit.
+3. 5.8.0 release notes: users of earlier versions should upgrade (image library and web
+   windows); line corridors and segments are computed more accurately and differ from earlier
+   results; Exit in Special focus asks again.
+4. GitHub: switch on secret scanning push protection (offered, not done).
+5. Still open in the libraries: curl, OpenSSL and expat inside the GIS wheels have advisories
+   listed in OSV, and lxml's Windows wheel carries libxml2 2.11.9. No newer wheel changes this
+   today, except rasterio 1.5.2 for expat at the cost of macOS 14. Look again before the release.
+6. A restored package may replace the AI connection settings, config.ini and the QGIS project,
+   and GeoNode accepts an http:// address. Decide whether either needs a warning.
+
+---
+
+### A8. Segmentation signature tiles depend on row order
+
+- **State:** found 2026-11-29, not started.
+- At coarse zoom the signature and cluster layers paint whichever cell comes last, and the row
+  order of tbl_flat differs between runs, so the same data gives slightly different tiles. A
+  fixed order (by cell code) or a stated aggregation rule would settle it.
+- **Refs:** `code/tiles_create_raster.py` (`mesa_aggregation` "none").
+
+---
 
 ## B. Ideas — candidates, not yet decided
 

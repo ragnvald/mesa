@@ -1671,3 +1671,65 @@ Committed, one purpose each: the opaque 3D materials (2026-11-13), the hand-on w
 Left out of git on purpose: the demonstration configuration in the working `config.ini` (only the `mesa_version` line went in), the deletion of the three `input/*/readme.txt` files, which the build takes from git, and the local data in `backup/`, `output/` and `input/evaluate_landuse/`. The Azure account, profile, resource group and subscription names were taken out of the signing entry above before it was committed, since the repository is public.
 
 In `mesa.wiki`, not committed: Home, the sidebar, Quickstart and the changelog no longer say that a macOS build follows. They name 5.8.0 as published for Windows 11 and macOS, with `ZENODO_RECORD_ID` in the links until there is a record. Both statements have to be true before the wiki is pushed. The installation instructions there still describe unzipping.
+
+## 2026-11-27 — The security alerts, and an image library that never got updated
+
+The user asked for the Dependabot alerts to be gone through and a plan for fixing them. 144 alerts were open, 48 advisories counted three times, on four packages: pillow (43), urllib3 (3), certifi (1) and geopy (1). The plan is A7 in `plans_oversight/plans.md`.
+
+The finding that matters beyond the alerts: both virtual environments on the build machine hold Pillow 12.2.0, while 12.3.0 has been pinned since 656e76c (2026-07-23, "bump Pillow to clear 13 CVEs"). The `_imaging` binary in the released Windows zips of 5.6.0, 5.7.0 and 5.7.1 is identical to the 12.2.0 one, as is the one in the build of 2026-11-26. The commit changed the requirements file and nothing installed it. The other 52 Windows pins match what is installed.
+
+In a throwaway environment with the four fixed versions the 154 tests pass. Nothing in the project was changed apart from the plan and this entry. Neither is committed: pushed before the fix, they would tell the public that the released builds carry the old library.
+
+## 2026-11-27 — The vulnerable packages are replaced
+
+The user chose 5.8.0 for the fix, PNG and JPEG as the picture formats, and asked for the vulnerabilities that could be fixed to be fixed.
+
+Raised and installed in both environments: pillow 13.0.0, certifi 2026.11.20, urllib3 2.8.0, geopy 2.5.0, setuptools 84.2.1 in the compile environment, pip 26.3. `pip-audit` then found nothing in 64 and 81 packages. A first run of it had said the same while auditing nothing, because the path was wrong; the release procedure warns of that now. Added: `devtools/check_requirements.py`, which `build_all.py` and `build_mac.py` run before they touch anything, and `mesa_shared.PILLOW_FORMATS` on the seven `Image.open` calls. 164 tests pass.
+
+A correction to what was said earlier the same day: the plan stated that MESA opens atlas pictures, which could arrive in a restored package. It does not. `image_name_1` and `image_name_2` are stored as text and read by nothing else, so the file dialog in the atlas editor was left as it is. What Pillow reads from outside is map tiles, including MBTiles that a package can carry.
+
+Checked with a detailed report on a copy of the working project, once with Pillow 13.0.0 and once with 12.2.0: the same 32 pictures byte for byte, the same 51 placements, text equal apart from the timestamp. The second run took 59 minutes against 4 because the machine slept in the middle of it.
+
+Not done: a build, the editors and GeoNode publishing in a build, anything on the Mac, commit and push. The Dependabot alerts stay open until the push.
+
+## 2026-11-28 – 2026-11-29 — A security check, and what it turned up
+
+A quick check of exposures, a day after the library alerts were fixed. The Python packages were
+clean (`pip-audit`, 64 and 81 packages), but three things the audit does not see were not.
+
+- **The web windows.** Names from project data reached the pages as HTML, and the bridge between
+  a page and Python answered to more than the methods it offered. A headless browser test turned
+  27 fields of the Maps window into elements, 5 of the study area editor, 1 of the minimap and 7
+  of the distributable web map. Fixed: every value is escaped, each window is given named
+  functions instead of an object, and Leaflet, html2canvas and Chart.js now come with MESA
+  (checked against npm's checksums) instead of from a CDN. The released versions carry the
+  earlier code; the 5.8.0 release notes should ask users to upgrade.
+- **The interpreter and the libraries inside the wheels.** CPython 3.14.6 had 21 advisories in OSV.
+  Python was updated to 3.14.10 (a per-user runtime that other projects on the machine share;
+  it was announced, and their environments still start), and pyogrio, rasterio, shapely and pyproj
+  were raised. Advisories listed before and after: CPython 21 to 1, its OpenSSL 32 to 9, libpng
+  11 and 7 to 0, libtiff 11 and 3 to 3, curl 57 to 61 down to 46 to 54, OpenSSL in the GIS wheels
+  69 and 61 to 41. rasterio stopped at 1.5.1: 1.5.2 needs macOS 15.
+- **Qt WebEngine** was in the build without being used. `PySide6_Essentials` alone is installed
+  now; the collected Qt files went from 626 MB to 186 MB.
+
+Removing the two Qt packages from the existing environments broke Qt in both, because the wheels
+share files. Reproduced in a scratch environment, fixed in `setup_venvs.bat`, and the build check
+now refuses a Qt that does not load. Its advice repaired the build environment.
+
+The processing was run from raw input with the old set and with the new one. Tables agreed except
+the line corridors, which PROJ 9.8.1 computes correctly where 9.5.1 did not (see learning.md "A
+projection library upgrade can move results"). 366 of 44 355 map tiles differed, 357 of them in
+the segmentation signature layer: drawn again with the new packages in the old row order, 1737 of
+1738 were the same as the old ones. The analysis stage of the second run failed on an import,
+because code was edited while it ran; it was run again on its own.
+
+On the way a fault from 5.7.0 and 5.7.1 came to light: Exit in Special focus closed without asking
+about unsaved edits, because it called a function pywebview does not have and then ended the
+process. Fixed for every web window and tried in real hidden windows with an unsaved edit: Cancel
+kept the window, OK closed it. The Mac side of that fix has not been tried on a Mac.
+
+At the end 202 tests passed. Decided by the user: commit and push, no build and no release yet;
+a few more small things go into 5.8 first. GitHub push protection was not switched on. Nothing was
+reported to mesa-server or mesa_demodata; the change in line figures concerns anyone comparing
+desktop results with results computed by an older PROJ.
