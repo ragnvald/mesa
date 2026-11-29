@@ -75,16 +75,17 @@ _SENSITIVITY_3D_COLORS = {
     "A": (215, 48, 39),   # very high — red
 }
 
-# Keep the columns legible without letting them dominate the underlying map.
-# These are deliberately half the original 0.12 / 50 m / 5000 m scale.
-_LANDSCAPE_HEIGHT_RATIO = 0.06
-_LANDSCAPE_MIN_HEIGHT_M = 25.0
-_LANDSCAPE_MAX_HEIGHT_M = 2500.0
+# The tallest column of a layer: a share of the scene's span, within limits. All
+# four numbers here and below went up three times together on 2026-11-29, so that
+# differences in height read from the overview.
+_LANDSCAPE_HEIGHT_RATIO = 0.18
+_LANDSCAPE_MIN_HEIGHT_M = 75.0
+_LANDSCAPE_MAX_HEIGHT_M = 7500.0
 # The scene span alone gives every grid the same column height, so a fine grid
 # ends up with columns tens of times taller than the cell is wide — they read as
 # pipes, and their tops never face the camera. Cap the tallest column at this
 # multiple of the cell width. See learning.md "3D landscape proportions".
-_LANDSCAPE_CELL_ASPECT = 4.0
+_LANDSCAPE_CELL_ASPECT = 12.0
 
 # Nominal cell width per grid level, needed for that cap and derived from the
 # level alone so no geometry is read. H3's average edge shrinks by sqrt(7) per
@@ -109,9 +110,14 @@ _OUTSIZED_HEIGHT_RATIO = 0.04
 # A tallest. E is deliberately short rather than flat, so a fully assessed low
 # area still reads as covered instead of missing.
 _SENSITIVITY_HEIGHT_RATIOS = {"A": 1.0, "B": 0.75, "C": 0.52, "D": 0.32, "E": 0.15}
-_LANDSCAPE_SHININESS = "48"
-_LANDSCAPE_SPECULAR_K = "0.45"
+# Nearly matt, with a key light that leaves a roof close to its legend colour. QGIS
+# multiplies the highlight by (shininess + 2) / 2 and QGIS 4 clips at full white,
+# so small numbers go a long way. See learning.md "Light in the 3D views".
+_LANDSCAPE_SHININESS = "16"
+_LANDSCAPE_SPECULAR_K = "0.005"
 _LANDSCAPE_AMBIENT_FACTOR = 0.55
+_KEY_LIGHT_INTENSITY = "0.7"
+_FILL_LIGHT_INTENSITY = "0.25"
 
 # OWA 0..100 → five classes, pale-yellow to dark-red (sequential, high = more).
 _OWA_BINS = [
@@ -723,17 +729,16 @@ def _build_3d_view(name: str, layer_id: str, base_layer_ids: list[str], crs,
     })
     qgis3d.append(_crs_element(crs))
     lights = ET.SubElement(qgis3d, "lights")
-    # A high key light for the highlight on the column tops, and a dim fill from
-    # the opposite side so the shaded walls keep their colour instead of going
-    # flat. Warm key, cool fill — the difference is what makes the columns read
-    # as solid.
+    # A high key light for the column tops, and a dim fill from the opposite side
+    # so the shaded walls keep their colour instead of going flat. Warm key, cool
+    # fill — the difference is what makes the columns read as solid.
     ET.SubElement(lights, "directional-light", {
         "x": "-0.35", "y": "-0.45", "z": "-0.82",
-        "color": _qcolor((255, 250, 240)), "intensity": "1.25",
+        "color": _qcolor((255, 250, 240)), "intensity": _KEY_LIGHT_INTENSITY,
     })
     ET.SubElement(lights, "directional-light", {
         "x": "0.55", "y": "0.40", "z": "-0.30",
-        "color": _qcolor((205, 225, 245)), "intensity": "0.35",
+        "color": _qcolor((205, 225, 245)), "intensity": _FILL_LIGHT_INTENSITY,
     })
     terrain = ET.SubElement(qgis3d, "terrain", {
         "terrain-rendering-enabled": "1", "shading-enabled": "0",

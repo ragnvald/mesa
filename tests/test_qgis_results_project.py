@@ -40,15 +40,15 @@ def test_selected_3d_groups_keeps_every_group_and_tags_its_family() -> None:
     ]
 
 
-def test_landscape_height_is_scaled_to_six_percent_with_half_sized_limits() -> None:
-    assert qrp._landscape_max_height(100) == 25
-    assert qrp._landscape_max_height(1000) == 60
-    assert qrp._landscape_max_height(100_000) == 2500
+def test_landscape_height_is_eighteen_percent_of_the_span_within_limits() -> None:
+    assert qrp._landscape_max_height(100) == 75
+    assert qrp._landscape_max_height(1000) == 180
+    assert qrp._landscape_max_height(100_000) == 7500
 
 
 def test_landscape_height_is_capped_by_the_grid_cell_width() -> None:
-    # A 28.9 km scene gives every grid the same 1733 m columns on span alone,
-    # which is 32x the width of a QDGC L11 cell.
+    # A 28.9 km scene gives every grid the same 5199 m columns on span alone,
+    # which is nearly 100x the width of a QDGC L11 cell.
     span = 28_884.0
     grids = [("H3", "H3_R8"), ("H3", "H3_R10"), ("QDGC", "QDGC_L9"), ("QDGC", "QDGC_L11")]
     heights = {}
@@ -105,6 +105,24 @@ def test_no_3d_material_is_transparent() -> None:
     assert {material.get("opacity") for material in materials} == {"1"}
     # The legacy integer is the only facade form QGIS 3 reads.
     assert {data.get("rendered-facade") for data in layer.findall(".//symbol/data")} == {"3"}
+
+
+def test_a_column_top_is_lit_no_brighter_than_its_legend_colour() -> None:
+    """With QGIS's shading: light sum plus ambient on linear colour, highlight times
+    (shininess + 2) / 2. Above 1 the top turns pale and then white."""
+    view = qrp._build_3d_view("v", "id", [], __import__("pyproj").CRS.from_epsg(32630), (0, 0, 1000, 1000), 100)
+    lights = view.findall("./qgis3d/lights/directional-light")
+    towards_light = []
+    for light in lights:
+        direction = [float(light.get(axis)) for axis in "xyz"]
+        up = -direction[2] / math.sqrt(sum(v * v for v in direction))
+        towards_light.append((float(light.get("intensity")), max(up, 0.0)))
+    ambient = qrp._LANDSCAPE_AMBIENT_FACTOR ** 2.2
+    diffuse = sum(intensity * up for intensity, up in towards_light)
+    assert 0.8 <= ambient + diffuse <= 1.0  # a roof in its own colour, without a highlight
+    gloss = float(qrp._LANDSCAPE_SPECULAR_K) * (float(qrp._LANDSCAPE_SHININESS) + 2) / 2
+    strongest = gloss * max(intensity for intensity, _ in towards_light)
+    assert strongest <= 0.05  # the most a highlight can add, on a scale where white is 1
 
 
 def test_median_ignores_an_empty_or_missing_series() -> None:
