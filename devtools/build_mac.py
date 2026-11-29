@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -37,6 +38,8 @@ from zoneinfo import ZoneInfo
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CODE_DIR = REPO_ROOT / "code"
 APP_NAME = "mesa"
+# The name macOS shows for the application: in the disk image, its questions and the menu bar.
+DISPLAY_NAME = "MESA"
 
 # The helpers mesa.py launches as subprocesses (INPROCESS_HELPERS run inside the
 # main app instead). Built as separate onedir bundles inside the .app.
@@ -336,7 +339,16 @@ def build_main(distpath: Path, clean: bool) -> Path:
     run_pyinstaller(args)
     app = distpath / f"{APP_NAME}.app"
     print(f"[build_mac] built {app.name} in {time.perf_counter() - t0:.1f}s")
+    set_display_name(app)  # before signing: the signature seals Info.plist
     return app
+
+
+def set_display_name(app: Path) -> None:
+    """PyInstaller names the application after its file; macOS should say MESA."""
+    path = app / "Contents" / "Info.plist"
+    info = plistlib.loads(path.read_bytes())
+    info["CFBundleName"] = info["CFBundleDisplayName"] = DISPLAY_NAME
+    path.write_bytes(plistlib.dumps(info))
 
 
 def build_helpers(app: Path, distpath: Path, clean: bool, only: list[str] | None) -> None:
