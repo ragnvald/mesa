@@ -1771,3 +1771,17 @@ fixed. 212 tests pass and stage 7 ran headless on a copy of the project.
 
 Decided by the user: commit and push, then a signed build; whether to publish on GitHub and Zenodo
 is decided afterwards.
+
+## 2026-11-29 — Functional test after the 5.8.0 update on macOS
+
+The working copy was brought up to `511ed01`, Python raised to 3.14.10 and the pinned packages
+installed. A copy of the repository with the coastal zone sample data went through import, mosaic
+and H3, the full pipeline (33 s), both reports, and every window, mostly driven by script. Three
+faults were found and fixed: "Compare study areas" destroyed its own window; the atlas preview was
+blocked by OpenStreetMap; and from source `config.ini`'s upgrade logged that `mesa_shared` could
+not be imported. See learning.md "An in-process helper returns its window" and "A blocked map tile
+looks like a success". 214 tests passed, 1 skipped. No packaged build was made.
+
+Noticed and left as they are: the Classification card and the asset editor's buttons are clipped
+at default window size; one AI description read the overlap count as a depth in kilometres;
+shapely 2.2 warns that `shapely.ops.transform` is deprecated.

@@ -1993,6 +1993,8 @@ def _upgrade_config_from_template() -> list[str]:
     if not template:
         return []
     try:
+        # This runs before the __main__ block has put code/ on sys.path.
+        _ensure_code_dir_on_syspath()
         from mesa_shared import upgrade_config_file
         added = upgrade_config_file(Path(config_file), Path(template))
     except Exception as exc:

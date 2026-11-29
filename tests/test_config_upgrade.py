@@ -186,3 +186,20 @@ def test_mesa_upgrades_the_data_folder_from_the_template_it_ships(tmp_path: Path
     assert "DEFAULT.segmv_enabled" in added
     assert ("DEFAULT", "segmv_enabled") in _values(target)
     assert logged and "segmv_enabled" in logged[0]
+
+
+def test_mesa_finds_mesa_shared_before_code_is_on_the_path(tmp_path: Path, monkeypatch) -> None:
+    # From source the upgrade runs before mesa.py has added code/ to sys.path.
+    import mesa
+
+    code_dir = os.path.normcase(str(ROOT / "code"))
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if os.path.normcase(os.path.abspath(p or ".")) != code_dir])
+    monkeypatch.delitem(sys.modules, "mesa_shared")
+    target = _write(tmp_path / "config.ini", TEMPLATE)
+    logged: list[str] = []
+    monkeypatch.setattr(mesa, "config_file", str(target))
+    monkeypatch.setattr(mesa, "RESOURCE_BASE", str(tmp_path))
+    monkeypatch.setattr(mesa, "log_to_logfile", logged.append)
+
+    assert mesa._upgrade_config_from_template() == []
+    assert logged == []
