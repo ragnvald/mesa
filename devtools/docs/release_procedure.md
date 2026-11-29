@@ -58,6 +58,18 @@ Tittelen på Zenodo må inneholde versjonsnummeret, for `github_release_from_zen
 
 `.\.venv\Scripts\python.exe -m pytest tests -q`. Skal være grønn før bygget.
 
+Sårbarheter, dagen før bygget (lagt til 2026-11-27): kjør `pip-audit` mot byggemiljøet, fra et eget miljø så ingenting nytt havner i bygget, og se på Dependabot-siden i repoet.
+
+```
+py -V:3.14 -m venv .venv_audit
+.\.venv_audit\Scripts\python.exe -m pip install --upgrade pip pip-audit
+.\.venv_audit\Scripts\python.exe -m pip_audit --path .venv_compile\Lib\site-packages
+```
+
+Pass på: «No known vulnerabilities found» kommer også når stien er feil og ingenting er sjekket. Legg til `--format json` og se at listen har pakker i seg (81 i byggemiljøet 2026-11-27).
+
+En rettelse er ikke inne før den er installert. Etter at en versjon er løftet i `requirements_py314.txt`, kjør `devtools\setup_venvs.bat`, og det samme på Mac-en. Begge byggeskriptene stopper før de rører noe hvis det installerte avviker fra kravfilen (`devtools/check_requirements.py`, se learning.md «A pin is not an install»).
+
 ### 5. Commit stempelet
 
 Bygget henter `config.ini`, `input/` og `qgis/` fra `HEAD`, ikke fra arbeidsmappen. Stempelet må derfor være committet før bygget, ellers får bygget forrige versjonsnummer. `docs/` kopieres fra arbeidsmappen, så `.docx`-filene må være bygget på nytt før bygget, og committes sammen med stempelet for at commit og bygg skal stemme overens. Push er ikke nødvendig for å bygge.

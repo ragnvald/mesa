@@ -257,6 +257,16 @@ def ensure_pyinstaller() -> None:
             f"Details: {e}"
         )
 
+def ensure_pinned_environment() -> None:
+    """Stop, before anything is emptied, unless this interpreter holds the pinned packages."""
+    try:
+        import check_requirements
+    except ImportError as exc:
+        fail(f"Cannot check the build environment ({exc}). Use .venv_compile, see devtools/setup_venvs.bat.")
+    problem = check_requirements.check(PROJECT_ROOT / "requirements_compile_win.txt")
+    if problem:
+        fail(problem)
+
 def run_pyinstaller(args: list[str]) -> None:
     # Each invocation runs as its own subprocess. This is required for parallel
     # builds (PyInstaller leaves global module state in the parent, so two
@@ -1144,6 +1154,7 @@ def main() -> None:
     log(f"NO_COMPRESS   = {NO_COMPRESS} (faster startup, larger .exe)\n")
     log(f"SIGN_MODE     = {SIGN_MODE}\n")
 
+    ensure_pinned_environment()
     clean_and_prepare()
     ensure_pyinstaller()
 

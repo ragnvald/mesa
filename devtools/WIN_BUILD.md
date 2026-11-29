@@ -42,7 +42,7 @@ På byggemaskinen er det to mapper til, og de skal heller ikke forveksles med de
 
 | Hva | Hvordan |
 | --- | --- |
-| Byggemiljøet `.venv_compile` | `devtools\setup_venvs.bat` (leser `requirements_compile_win.txt`) |
+| Byggemiljøet `.venv_compile` | `devtools\setup_venvs.bat` (leser `requirements_compile_win.txt`). Kjøres igjen hver gang en versjon i kravfilene er endret; bygget stopper ellers |
 | Azure CLI | `winget install -e --id Microsoft.AzureCLI` |
 | Artifact Signing Client Tools (dlib og signtool) | `winget install -e --id Microsoft.Azure.ArtifactSigningClientTools` |
 | .NET 8 runtime, x64 | Kreves av dlib-en. Sjekk med `dotnet --list-runtimes` |
@@ -142,6 +142,7 @@ Ingen av de fire punktene er gjort ennå.
 | Signeringen feiler med 403 | Brukeren mangler rollen Artifact Signing Certificate Profile Signer |
 | `build_installer.py` sier at exe-filer mangler signatur | Bygget ble kjørt uten `MESA_SIGN`. Kjør `devtools\sign_win.py D:\dist\mesa` |
 | `build_installer.py` finner ikke `ISCC.exe` | Inno Setup 6 er ikke installert |
+| Bygget stopper med «This Python environment differs from the requirement files» | Installert versjon er ikke den som står i kravfilen. Kjør `devtools\setup_venvs.bat` |
 
 ## Verdt å vite
 

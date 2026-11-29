@@ -18,6 +18,7 @@ pyinstaller-hooks-contrib==2026.6
 
 # setuptools/pkg_resources runtime deps needed inside frozen builds (pure-python).
 # Mirror build_mac.py PKG_RESOURCES_HIDDEN_IMPORTS.
+setuptools==84.2.1
 jaraco.text
 jaraco.functools
 jaraco.context

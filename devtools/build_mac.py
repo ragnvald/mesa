@@ -526,6 +526,11 @@ def main() -> None:
     ap.add_argument("--clean", action="store_true", help="PyInstaller --clean")
     ns = ap.parse_args()
 
+    import check_requirements      # the build ships what is installed, not what is pinned
+    problem = check_requirements.check(REPO_ROOT / "requirements_compile_mac.txt")
+    if problem:
+        sys.exit(f"[build_mac] {problem}")
+
     distpath = Path(ns.distpath).resolve()
     distpath.mkdir(parents=True, exist_ok=True)
     app = build_main(distpath, clean=ns.clean)

@@ -35,6 +35,8 @@ open dist_mac/mesa.app
 
 Requirements for a clean compile venv: `requirements_compile_mac.txt`
 (production should use a dedicated `.venv_compile`; the POC reused `.venv`).
+`build_mac.py` stops before it builds anything if the interpreter's packages differ
+from that file; bring it up to date with `pip install -r requirements_compile_mac.txt`.
 
 ### Known Phase-1 limitation
 
