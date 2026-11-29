@@ -68,6 +68,8 @@ Full design documents for individual items live in `devtools/docs/`, which
   `MESA-5.7.1-setup.exe` of 1.36 GB in 8.3 min. Left of Phase 1: the acceptance
   test below (nobody has run the installer yet) and the hook in `build_all.py`.
   Phase 2 is not started.
+- **2026-11-29:** the installer goes into 5.8.0 beside the zip. The acceptance test below is
+  still to be done, and the publisher name in `mesa.iss` is still unconfirmed.
 - **2026-11-27:** targeted for 5.8. `zenodo_release.py` handles the zip only
   and has to learn the installer if the installer is what gets published.
 - **Why it is possible now:** two prerequisites arrived by other routes.
@@ -140,6 +142,9 @@ never.
   from unpublished sources. Note that MESA carries **no copyright line of its
   own** anywhere in the repo or the UI; the About tab lists third-party licences
   only. A copyright holder needs deciding before it can be printed on a splash.
+  **Settled 2026-11-29:** `GPL-3.0-or-later`, Copyright (C) 2023-2026 Ragnvald Larsen. In place:
+  About tab, `LICENSE.txt` and `licenses/` in every build, README, `READ ME FIRST.txt`, user
+  guide, release texts. See A10 for what is left.
 - **Risks:** `iscc` is a new build dependency; build time roughly doubles (add
   `MESA_BUILD_INSTALLER=0` for fast iterations); and the 2.19 GB becomes visible
   as disk *consumed* rather than merely downloaded, which raises the value of the
@@ -171,8 +176,8 @@ never.
 
 Left:
 
-1. A full signed build: look inside for the Pillow version and no Qt6WebEngine DLL, and try the
-   windows, the basemaps in the editors and GeoNode publishing.
+1. The signed build is made and checked inside (2026-11-29). Left: a person tries the windows,
+   the basemaps in the editors and GeoNode publishing in it.
 2. On the Mac: Python 3.14.10, the two pip commands in `devtools/MAC_BUILD.md`, tests, build,
    and Exit and X with an unsaved edit.
 3. 5.8.0 release notes: users of earlier versions should upgrade (image library and web
@@ -206,6 +211,21 @@ Left:
 - **Left out on purpose:** ArcMap and ArcScene (retired 2026-03-01), a project file (.aprx),
   online basemaps.
 - **Refs:** learning.md "ArcGIS files written without ArcGIS".
+
+---
+
+### A10. Licenses — what is left
+
+- **Texts for compiled libraries.** The packages with native code (GDAL, curl, OpenSSL, expat
+  and others) do not ship every text. `licenses/README.txt` names the libraries; the texts would
+  have to be fetched from each project and kept in `devtools/license_texts/`.
+- **The hand-on web map.** `view.html` carries MESA's own page code, so a shared map folder
+  carries GPL code. Decide whether that page should have a permissive license of its own, and say
+  which in the folder's README.
+- **Source files** have no license header. An SPDX line in each is cheap if wanted.
+- **Affiliation.** Zenodo and the user guide name the Norwegian Environment Agency as the
+  author's affiliation; the copyright line names the author alone. 38 commits carry the work
+  address, so confirm with the employer that this is right.
 
 ---
 
