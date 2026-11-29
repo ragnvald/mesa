@@ -38,7 +38,16 @@ Requirements for a clean compile venv: `requirements_compile_mac.txt`
 `build_mac.py` stops before it builds anything if the interpreter's packages differ
 from that file; bring it up to date with `pip install -r requirements_compile_mac.txt`.
 
-It also stops on a Python older than 3.14.10.
+It also stops on a Python older than 3.14.10, and on the `PySide6` and `PySide6_Addons`
+packages, which MESA no longer uses (they carry Qt WebEngine). An environment set up
+before MESA 5.8 needs both steps:
+
+```bash
+.venv/bin/python3 -m pip uninstall -y PySide6 PySide6_Addons PySide6_Essentials
+.venv/bin/python3 -m pip install -r requirements_compile_mac.txt
+```
+
+All three go: they share files, and removing only the unused two leaves Qt unable to load.
 
 The pinned wheels need macOS 14 or newer.
 

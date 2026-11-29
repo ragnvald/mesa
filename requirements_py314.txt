@@ -15,6 +15,9 @@
 # build scripts refuse them.
 #
 # Notes:
+# - PySide6_Essentials only. The PySide6 meta package pulls in PySide6_Addons (Qt WebEngine
+#   and more), which MESA does not use. An environment that has it must uninstall PySide6,
+#   PySide6_Addons and PySide6_Essentials (they share files) before installing this.
 # - rasterio stays at 1.5.1: 1.5.2 raises the lowest macOS from 14 to 15.
 # - pyogrio replaces fiona (fiona has no cp314 wheel; pyogrio bundles GDAL and does).
 # - numpy 2.x / pandas 3.x / shapely 2.1 — see learning.md for the migration notes.
@@ -60,8 +63,6 @@ pyobjc-framework-WebKit==12.2.1 ; sys_platform == "darwin"
 pyogrio==0.13.0
 pyparsing==3.3.2
 pyproj==3.8.0
-PySide6==6.11.1
-PySide6_Addons==6.11.1
 PySide6_Essentials==6.11.1
 python-dateutil==2.9.0.post0
 python-docx==1.2.0

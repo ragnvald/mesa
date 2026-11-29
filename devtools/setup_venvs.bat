@@ -69,6 +69,15 @@ if errorlevel 1 (
   exit /b 1
 )
 
+REM pip keeps a package that left the requirement files, and the build collects it.
+REM The Qt packages share files, so removing the unused two breaks the third: all
+REM three go, and the requirements below put the one in use back.
+"%TARGET_PY%" -m pip show PySide6_Addons >nul 2>&1
+if not errorlevel 1 (
+  echo [MESA] Removing Qt packages MESA no longer uses from the %LABEL% venv...
+  "%TARGET_PY%" -m pip uninstall -y PySide6 PySide6_Addons PySide6_Essentials
+)
+
 echo [MESA] Installing %LABEL% requirements from %REQ_FILE% ...
 "%TARGET_PY%" -m pip install -r "%REQ_FILE%"
 if errorlevel 1 (

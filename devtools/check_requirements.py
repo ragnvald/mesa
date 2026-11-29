@@ -10,6 +10,7 @@ Usage: <the environment's python> devtools/check_requirements.py requirements_co
 """
 from __future__ import annotations
 
+import importlib
 import sys
 from importlib import metadata
 from pathlib import Path
@@ -17,10 +18,15 @@ from typing import Callable
 
 from packaging.requirements import Requirement
 
-
 # Earlier 3.14 releases have known vulnerabilities in the standard library. A build ships
 # the interpreter that runs it, and no requirement file can say which that is.
 MINIMUM_PYTHON = (3, 14, 10)
+# Taken out of the requirements on purpose: PySide6_Addons brings Qt WebEngine, a whole
+# browser engine MESA does not use, and PySide6 depends on it. pip leaves an installed
+# package where it is, and the build collects everything under PySide6.
+LEFT_OUT = ("PySide6", "PySide6_Addons")
+# They share files with this one, so removing them breaks it until it is installed again.
+SHARES_FILES_WITH_LEFT_OUT = "PySide6_Essentials"
 
 
 def read_requirements(path: Path) -> list[Requirement]:
@@ -58,16 +64,34 @@ def mismatches(path: Path, version_of: Callable[[str], str] = metadata.version,
 
 
 def check(path: Path, version_of: Callable[[str], str] = metadata.version,
-          python: tuple = sys.version_info) -> str | None:
+          python: tuple = sys.version_info,
+          load: Callable[[str], object] = importlib.import_module) -> str | None:
     """None when the environment is fit to build from, otherwise what differs and what to run."""
     problems, advice = [], []
     if tuple(python[:3]) < MINIMUM_PYTHON:
         wanted = ".".join(map(str, MINIMUM_PYTHON))
         problems.append(f"Python {'.'.join(map(str, python[:3]))} is running, {wanted} or newer is required")
         advice.append(f"Install Python {wanted} or newer (Windows: pymanager install --update 3.14).")
+    left = []
+    for name in LEFT_OUT:
+        try:
+            version_of(name)
+        except metadata.PackageNotFoundError:
+            continue
+        left.append(name)
+        problems.append(f"{name} is installed but no longer used")
+    broken = False
+    try:
+        load("PySide6.QtWidgets")
+    except ImportError as exc:
+        broken = True
+        problems.append(f"Qt does not load: {exc}")
     differing = mismatches(path, version_of)
-    if differing:
-        problems += differing
+    problems += differing
+    if left or broken:
+        remove = " ".join([*left, SHARES_FILES_WITH_LEFT_OUT])
+        advice.append(f'"{sys.executable}" -m pip uninstall -y {remove}')
+    if left or broken or differing:
         advice.append(f'"{sys.executable}" -m pip install -r "{Path(path)}"')
     if not problems:
         return None

@@ -66,13 +66,51 @@ def test_a_wrong_environment_stops_the_build_before_anything_is_emptied(monkeypa
 _HAVE = {"pillow": "13.0.0", "certifi": "2026.11.20", "jaraco.text": "4.0", "pyobjc-core": "12.2.1"}
 
 
-def test_a_current_python_is_accepted(tmp_path: Path) -> None:
-    assert check_requirements.check(_requirements(tmp_path), _installed(_HAVE), (3, 14, 10)) is None
+def _loads(name: str) -> object:
+    return object()
+
+
+def test_a_current_python_without_left_out_packages_is_accepted(tmp_path: Path) -> None:
+    assert check_requirements.check(_requirements(tmp_path), _installed(_HAVE), (3, 14, 10), _loads) is None
 
 
 def test_an_older_python_is_refused(tmp_path: Path) -> None:
-    problem = check_requirements.check(_requirements(tmp_path), _installed(_HAVE), (3, 14, 6))
+    problem = check_requirements.check(_requirements(tmp_path), _installed(_HAVE), (3, 14, 6), _loads)
     assert "Python 3.14.6 is running, 3.14.10 or newer is required" in problem
+
+
+def test_a_package_that_left_the_requirements_must_be_removed(tmp_path: Path) -> None:
+    have = dict(_HAVE, PySide6_Addons="6.11.1")
+    problem = check_requirements.check(_requirements(tmp_path), _installed(have), (3, 14, 10), _loads)
+    assert "PySide6_Addons is installed but no longer used" in problem
+    assert "pip uninstall -y PySide6_Addons PySide6_Essentials" in problem
+    assert "pip install -r" in problem
+
+
+def test_a_qt_that_does_not_load_is_refused(tmp_path: Path) -> None:
+    def load(name: str) -> object:
+        raise ImportError("DLL load failed")
+
+    problem = check_requirements.check(_requirements(tmp_path), _installed(_HAVE), (3, 14, 10), load)
+    assert "Qt does not load: DLL load failed" in problem
+    assert "pip uninstall -y PySide6_Essentials" in problem and "pip install -r" in problem
+
+
+@pytest.mark.parametrize("name", ["requirements_py314.txt", "requirements_compile_win.txt",
+                                  "requirements_compile_mac.txt"])
+def test_no_requirement_file_asks_for_a_left_out_package(name: str) -> None:
+    wanted = {r.name.lower() for r in check_requirements.read_requirements(ROOT / name)}
+    assert not wanted & {n.lower() for n in check_requirements.LEFT_OUT}
+
+
+def test_mesa_imports_no_qt_module_that_left_with_the_addons() -> None:
+    essentials = {"QtCore", "QtGui", "QtWidgets", "QtSvg", "QtSvgWidgets", "QtNetwork", "QtPrintSupport",
+                  "QtOpenGL", "QtOpenGLWidgets"}
+    used = set()
+    for path in [ROOT / "mesa.py", *(ROOT / "code").glob("*.py")]:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        used |= set(re.findall(r"^\s*(?:from|import)\s+PySide6\.(Qt\w+)", text, re.M))
+    assert used and used <= essentials, sorted(used - essentials)
 
 
 def _picture(fmt: str, **options) -> io.BytesIO:
