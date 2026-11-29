@@ -1,8 +1,7 @@
 MESA
 ====
 
-Start MESA from the Start menu if you used the installer, or by double-clicking mesa.exe if
-you unzipped the archive.
+Start MESA from the Start menu.
 
 This folder is the program. It holds no project data, and nothing you put here is read.
 
@@ -43,9 +42,8 @@ MESA lists these steps when the restore has finished. Each record on Zenodo incl
 
 Upgrading
 ---------
-With the installer, run the installer of the new version: it replaces the old program. With
-the zip archive, unzip the new version into a folder of its own and start it. Either way your
-data folder is not touched, and uninstalling leaves it where it is.
+Run the installer of the new version: it replaces the old program. Your data folder is not
+touched, and uninstalling leaves it where it is.
 If the data folder was last used with another version, MESA asks whether to continue with
 that data or to start with an empty project. In the second case the old folder is renamed
 and kept; nothing is deleted.

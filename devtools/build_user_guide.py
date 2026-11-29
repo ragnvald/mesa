@@ -135,8 +135,8 @@ def build_blocks():
 
     add(H(2, "2.1 Installing on Windows", "2.1 Instalação no Windows"))
     add(P(
-        "MESA for Windows now comes with an installer, MESA-5.8.0-setup.exe, signed with the publisher's certificate. It installs for your own user account and needs no administrator rights, puts the program in %LocalAppData%\\Programs\\MESA, adds a Start menu shortcut and replaces an earlier version installed the same way. Your data folder is not touched, neither by an upgrade nor by uninstalling. The zip archive is still available: unzip it into a folder of its own and start mesa.exe.",
-        "O MESA para Windows passa a ter um instalador, MESA-5.8.0-setup.exe, assinado com o certificado do editor. Instala para a sua própria conta de utilizador, sem direitos de administrador, coloca o programa em %LocalAppData%\\Programs\\MESA, acrescenta um atalho no menu Iniciar e substitui uma versão anterior instalada da mesma forma. A sua pasta de dados não é alterada, nem por uma actualização nem pela desinstalação. O arquivo zip continua disponível: descomprima-o numa pasta própria e inicie mesa.exe."))
+        "MESA for Windows is now delivered as an installer, MESA-5.8.0-setup.exe, signed with the publisher's certificate. It installs for your own user account and needs no administrator rights, puts the program in %LocalAppData%\\Programs\\MESA, adds a Start menu shortcut and replaces an earlier version installed the same way. Your data folder is not touched, neither by an upgrade nor by uninstalling.",
+        "O MESA para Windows passa a ser distribuído como um instalador, MESA-5.8.0-setup.exe, assinado com o certificado do editor. Instala para a sua própria conta de utilizador, sem direitos de administrador, coloca o programa em %LocalAppData%\\Programs\\MESA, acrescenta um atalho no menu Iniciar e substitui uma versão anterior instalada da mesma forma. A sua pasta de dados não é alterada, nem por uma actualização nem pela desinstalação."))
 
     add(H(2, "2.2 Security updates", "2.2 Actualizações de segurança"))
     add(P(
@@ -208,10 +208,10 @@ def build_blocks():
     add(H(2, "3.2 Getting ready", "3.2 Preparação"))
     add(OL(
         ["System: Windows 11, minimum 16 GB RAM, minimum 8 CPU cores, and optional QGIS for atlas authoring.",
-         "Program: run the latest MESA installer, or unzip the zip archive into a folder of its own (packaged), or clone the repository (source). Keep the folder structure intact.",
+         "Program: run the latest MESA installer (packaged), or clone the repository (source). Keep the folder structure intact.",
          "Disk space: plan for several GB free space for GeoParquet, MBTiles, logs, reports, and temporary processing files."],
         ["Sistema: Windows 11, mínimo 16 GB de RAM, mínimo 8 núcleos de CPU, e QGIS opcional para autoria do atlas.",
-         "Programa: execute o instalador mais recente do MESA, ou descomprima o arquivo zip numa pasta própria (empacotado), ou clone o repositório (código-fonte). Mantenha a estrutura de pastas intacta.",
+         "Programa: execute o instalador mais recente do MESA (empacotado), ou clone o repositório (código-fonte). Mantenha a estrutura de pastas intacta.",
          "Espaço em disco: planeie vários GB de espaço livre para GeoParquet, MBTiles, registos, relatórios e ficheiros temporários de processamento."]))
 
     add(TBL(
@@ -1005,10 +1005,10 @@ def build_blocks():
           "11.4 Armadilhas comuns na instalação Windows"))
     add(UL(
         ["Running from a protected folder (e.g. C:\\Program Files) can prevent MESA from writing output/ and logs. Prefer a user-writable workspace folder.",
-         "Unzipping 'partial' releases: mesa.exe, the tools folder and the _internal folder must stay together.",
+         "Moving program files: mesa.exe, the tools folder and the _internal folder must stay together.",
          "On fresh Windows installs, maps may fail until all Windows updates and runtimes (including WebView2) are in place."],
         ["Executar a partir de uma pasta protegida (p. ex. C:\\Program Files) pode impedir o MESA de escrever em output/ e nos registos. Prefira uma pasta de espaço de trabalho com permissão de escrita do utilizador.",
-         "Descompactar versões 'parciais': mesa.exe, a pasta tools e a pasta _internal têm de ficar juntos.",
+         "Mover ficheiros do programa: mesa.exe, a pasta tools e a pasta _internal têm de ficar juntos.",
          "Em instalações Windows novas, os mapas podem falhar até que todas as actualizações Windows e runtimes (incluindo WebView2) estejam instalados."]))
 
     add(H(2, "11.5 Processing aborts at flatten with PRE-FLIGHT ABORT",
