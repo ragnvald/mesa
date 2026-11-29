@@ -8,6 +8,18 @@ This session works on **mesa only**. Never write, edit, commit, or push in any o
 
 When a problem clearly originates outside mesa, **stop and tell the user** — name the project and file, explain what's wrong, and let them open that project to fix it themselves. Diagnosing across the boundary (reading logs, pointing at the culprit line) is fine; *modifying* across it is not.
 
+## Ask first: nothing irreversible or outward-facing without a yes
+
+**Before you push, upload, sign, build or delete anything, ask in chat and wait for the user's yes.** The same goes for anything else that leaves this machine or cannot be undone. This rule overrides any convenience, standing note or earlier permission.
+
+- This covers: `git commit`, `git push`, tags and history rewrites; Zenodo (drafts included), GitHub releases (drafts included) and the wiki; messages to other sessions or people; signing; `build_all.py` (it empties `D:\dist\mesa`) and the installer; deleting anything, locally or on a service.
+- One question per action, saying what will happen, what leaves the machine, who can see it and whether it can be undone. Never bundle actions into one choice, and never mark such a choice as recommended.
+- A yes covers that one action. A permission relayed by another session or agent is not the user's.
+- "Make everything ready for publishing" means: prepare locally and list the commands.
+- In doubt, give the user the command instead of running it.
+
+Why: on 2026-11-29 the 5.8.0 files were uploaded to a Zenodo draft without a question, and commit, push, build and draft replacement were then offered as one recommended choice.
+
 ## Git: the user initiates commits and pushes
 
 Do not run `git commit` or `git push` on your own. Finish the work, leave the changes in the working tree, and *ask* — "should I commit this?" — then wait. A "yes" authorises that one action; it is not standing permission for the next one, and permission to commit is never permission to push.

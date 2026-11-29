@@ -14,6 +14,7 @@ Use this document as the first stop before editing the `mesa` repository. Update
 - Default workflow: make changes locally → report what changed → wait for approval → then (and only then) stage/commit/push.
 - **Important**: Phrases like "create commit messages" or "set up commits" mean **prepare the text only**, not execute the commits. Only commit when told "commit this" or "run the commits" or similar explicit instructions.
 - **Never, never delete files outside this repository.**
+- **Ask first, always:** before you push, upload, sign, build or delete anything, ask and wait for a yes, one action at a time. The full rule is in [CLAUDE.md](CLAUDE.md), "Ask first".
 
 ## 1.2 Keep this document current
 - Whenever you edit this file, update the **Last updated** line at the bottom with the current date **and time** in the format `YYYY-MM-DD HH:MM`.
@@ -143,4 +144,4 @@ When you meet a problem make sure you look for a solution in `learning.md` in ca
 - If no new insight was produced, no entry is required.
 - Before starting investigation on a recurring issue, quickly scan `learning.md` for relevant prior solutions.
 ---
-_Last updated: 2026-04-04 12:00_
+_Last updated: 2026-11-29 03:26_
