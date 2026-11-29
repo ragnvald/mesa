@@ -1867,3 +1867,22 @@ image described in the entry above was built from `638677f`, without these commi
 neither `LICENSE.txt` and `licenses/` nor the license window decided for 5.8.0, and it should not
 be published. The Windows build entry above predates `638677f` as well: its programs run the
 worker start-up order that commit corrects. 228 tests pass on the merged tree, 1 skipped.
+
+## 2026-11-29 (late evening) — Platform texts, macOS 15, and the macOS release build made again
+
+The user asked for the texts to say that MESA is built for Windows and macOS, with an apology for
+having no Linux edition, for the Tk references to go, and for macOS builds to be open from macOS 15
+with 27 recommended. Pushed as `607c4f7` (licenses of two pyobjc frameworks), `f67ac33`,
+`76c1d28` (build from `.venv_compile` with uv's CPython 3.14.10) and `d980eec`. The user guides
+were rebuilt with the figures of the committed documents. Zenodo is left for later.
+
+The release build from `d980eec` has no missing license texts and asks for macOS 15.0 at most.
+It ran the pipeline from a data folder other than the default and from the Process button, wrote
+the detailed report with basemaps, and opened five helper windows; 230 tests passed, 1 skipped.
+Apple accepted it with no issues (submission `698cdd4a-61c4-415d-a387-5331429060ed`).
+`MESA_580_macos_2026_11_29.dmg`, 303 642 200 bytes, MD5 `f9aca64412a1d585fedb9b103e3d34eb`,
+passes `zenodo_release.check_dmg`; it replaces the image from `638677f`. Not tried on macOS 15
+or by hand.
+
+Noticed: the first-start window named `mesa.exe` on macOS too. Corrected afterwards at the user's
+request; the image above still has the old sentence.
